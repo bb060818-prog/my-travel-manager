@@ -990,6 +990,16 @@ function settings(){
       Gmail 연동 설정 전입니다.
     </div>
 
+    <div class="field">
+      <label>검색어 (선택)</label>
+      <input id="gmailSearchQuery" placeholder="비워두면 최근 2년 예약 관련 메일 검색">
+    </div>
+    <div class="row">
+      <button onclick="searchGmailReservations()">예약 메일 검색</button>
+    </div>
+    <div id="gmailSearchStatus" class="status"></div>
+    <div id="gmailSearchResults"></div>
+
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
 
     <h3>공유 링크 관리</h3>
@@ -1077,6 +1087,73 @@ async function connectGoogleMail(){
 
   if(status)status.textContent='Gmail 인증 정보가 서버에 암호화되어 저장되었습니다.';
   alert('Gmail 연동 정보 저장이 완료되었습니다.');
+}
+
+async function searchGmailReservations(){
+  if(!client){
+    alert('Supabase 연결 설정을 확인하세요.');
+    return;
+  }
+
+  const {data:{session:s},error:sessionError}=await client.auth.getSession();
+
+  if(sessionError||!s){
+    alert('먼저 Google 로그인을 해주세요.');
+    return;
+  }
+
+  const status=document.getElementById('gmailSearchStatus');
+  const results=document.getElementById('gmailSearchResults');
+  const button=[...document.querySelectorAll('button')].find(
+    b=>b.getAttribute('onclick')==='searchGmailReservations()'
+  );
+
+  if(status)status.textContent='Gmail 예약 메일을 검색하고 있습니다.';
+  if(results)results.innerHTML='';
+  if(button)button.disabled=true;
+
+  try{
+    const query=document.getElementById('gmailSearchQuery')?.value?.trim()||'';
+
+    const {data,error}=await client.functions.invoke('google-mail-search',{
+      body:{query}
+    });
+
+    if(error||!data?.success){
+      const message=data?.error||error?.message||'검색에 실패했습니다.';
+      if(status)status.textContent='검색 실패: '+message;
+      if(message.includes('NOT_CONNECTED')||data?.code==='NOT_CONNECTED'){
+        alert('먼저 Gmail 연동 저장 버튼을 눌러주세요.');
+      }
+      return;
+    }
+
+    if(status)status.textContent='검색 완료: '+data.count+'건';
+
+    if(!data.messages?.length){
+      if(results)results.innerHTML='<div class="empty">예약 관련 메일이 없습니다.</div>';
+      return;
+    }
+
+    if(results){
+      results.innerHTML=data.messages.map(m=>{
+        const mailUrl='https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(m.id);
+        return `<div class="item">
+          <b>${esc(m.subject||'(제목 없음)')}</b>
+          <p class="muted">${esc(m.from||'보낸 사람 정보 없음')}</p>
+          <p class="muted">${esc(m.date||'날짜 정보 없음')}</p>
+          <p>${esc(m.snippet||'')}</p>
+          <a href="${mailUrl}" target="_blank" rel="noopener noreferrer">Gmail에서 메일 열기</a>
+        </div>`;
+      }).join('');
+    }
+
+  }catch(error){
+    console.error('Gmail search failed:',error?.message||'Unknown error');
+    if(status)status.textContent='검색 중 오류가 발생했습니다. 연동 상태와 함수 배포를 확인해주세요.';
+  }finally{
+    if(button)button.disabled=false;
+  }
 }
 
 async function emailLogin(){
