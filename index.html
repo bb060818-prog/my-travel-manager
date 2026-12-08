@@ -716,7 +716,7 @@ function editPlace(i,j){
 }
 function dayMap(t,d,i){
  const places=(d.places||[]).filter(p=>p.name);
- if(!places.length)return '';
+ if(!places.length)return `<div class="route-actions"><button class="secondary" onclick="showDayMap(${i})">지도 보기</button></div><div id="dayMap${i}" class="route-map hidden"></div><p id="dayMapStatus${i}" class="muted">방문 장소를 추가하면 Google 지도 경로도 표시됩니다.</p>`;
  const q=p=>{const c=placeCoords(p);return c?c.join(','):[p.name,t.cities,t.country].filter(Boolean).join(' ');};
  const url=places.length===1?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q(places[0])):'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(q(places[0]))+'&destination='+encodeURIComponent(q(places[places.length-1]))+(places.length>2?'&waypoints='+encodeURIComponent(places.slice(1,-1).map(q).join('|')):'');
  return `<div class="route-actions"><button class="secondary" onclick="showDayMap(${i})">지도 보기</button> <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Google 지도에서 경로 보기</a></div><div id="dayMap${i}" class="route-map hidden"></div><p id="dayMapStatus${i}" class="muted"></p>`;
@@ -724,6 +724,7 @@ function dayMap(t,d,i){
 function showDayMap(i){
  const t=trip(),d=t?.days?.[i],el=document.getElementById('dayMap'+i),status=document.getElementById('dayMapStatus'+i);
  if(!d||!el||!status)return;
+ if(!(d.places||[]).some(p=>p.name)){status.textContent='방문 장소를 먼저 추가하세요.';return;}
  if(el._leaflet_id){el.classList.remove('hidden');return;}
  const places=(d.places||[]).map((p,j)=>({p,j,c:placeCoords(p)})).filter(x=>x.c);
  if(!places.length){status.textContent='지도 좌표가 없습니다. Google 지도에서 장소를 검색하거나 장소 수정에서 위도, 경도를 입력하세요.';return;}
