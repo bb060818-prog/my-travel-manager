@@ -2,578 +2,96 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#142b3b">
-<title>MY TRAVEL MANAGER</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b3b"><title>MY TRAVEL MANAGER</title>
 <style>
 :root{--navy:#142b3b;--teal:#2f817b;--bg:#f3f6f7;--line:#dce4e7;--muted:#647681;--red:#b94b4b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#20313a;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:#fff}
-button.secondary{background:#e8eff2;color:var(--navy)}
-button.danger{background:#fff0ef;color:var(--red)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.app{max-width:1100px;margin:auto;min-height:100vh;padding:0 16px 40px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:24px 4px 18px;border-bottom:1px solid var(--line)}
-h1{font-size:22px;letter-spacing:1px;margin:0}
-.sub{color:var(--muted);font-size:12px;margin-top:5px}
-.panel,.trip-card,.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}
-.panel{margin:16px 0}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.between{justify-content:space-between}
-h2{font-size:19px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 8px}
-.muted{color:var(--muted);font-size:12px}
-.trip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.trip-card{cursor:pointer;transition:.15s}
-.trip-card:hover{border-color:var(--teal);transform:translateY(-1px)}
-.trip-card p{font-size:13px;color:var(--muted);margin:6px 0}
-.pill{display:inline-block;background:#eaf3f2;color:#27645f;border-radius:30px;padding:4px 9px;font-size:11px}
-.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}
-.field label{font-size:12px;font-weight:650;color:#536671}
-.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;background:#fff}
-.field textarea{min-height:75px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tile{cursor:pointer;text-align:left;color:#20313a}
-.tile b{display:block;margin-top:8px}
-.tile:hover{border-color:var(--teal)}
-.nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
-.nav button{white-space:nowrap}
-.nav button.active{background:var(--teal)}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}
-th{background:#f8fafb;color:#60727c}
-.tablewrap{overflow:auto}
-.item{padding:11px;border:1px solid var(--line);border-radius:9px;margin:8px 0}
-.check{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #edf1f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20313a;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:#fff}
+button.secondary{background:#e8eff2;color:var(--navy)}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1100px;margin:auto;min-height:100vh;padding:0 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;padding:24px 4px 18px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;letter-spacing:1px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.panel,.trip-card,.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.panel{margin:16px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px}.trip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trip-card{cursor:pointer;transition:.15s}.trip-card:hover{border-color:var(--teal);transform:translateY(-1px)}.trip-card p{font-size:13px;color:var(--muted);margin:6px 0}.pill{display:inline-block;background:#eaf3f2;color:#27645f;border-radius:30px;padding:4px 9px;font-size:11px}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:12px;font-weight:650;color:#536671}.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;background:#fff}.field textarea{min-height:75px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{cursor:pointer;text-align:left;color:#20313a}.tile b{display:block;margin-top:8px}.tile:hover{border-color:var(--teal)}
+.nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.nav button{white-space:nowrap}.nav button.active{background:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{background:#f8fafb;color:#60727c}.tablewrap{overflow:auto}
+.item{padding:11px;border:1px solid var(--line);border-radius:9px;margin:8px 0}.check{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #edf1f2}
 .notice{background:#f0f6f7;border-left:3px solid var(--teal);padding:11px;border-radius:7px;font-size:12px;color:#48616c;line-height:1.55}
 .empty{padding:28px;text-align:center;color:var(--muted);background:#f8fafb;border:1px dashed var(--line);border-radius:12px}
-.hidden{display:none!important}
-.status{font-size:12px;color:var(--muted);margin-top:8px}
-.sharebox{word-break:break-all;background:#f7f9fa;padding:10px;border-radius:8px}
-@media(max-width:680px){
-.trip-list,.grid2{grid-template-columns:1fr}
-.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-.app{padding:0 12px 30px}
-.top{padding-top:18px}
-}
+.hidden{display:none!important}.status{font-size:12px;color:var(--muted);margin-top:8px}.sharebox{word-break:break-all;background:#f7f9fa;padding:10px;border-radius:8px}
+@media(max-width:680px){.trip-list,.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding:0 12px 30px}.top{padding-top:18px}}
 </style>
 </head>
-<body>
-<div class="app">
-<header class="top">
-<div>
-<h1>MY TRAVEL MANAGER</h1>
-<div class="sub">나의 여행을 계획하고, 동행자와 안전하게 공유하세요.</div>
-</div>
-<button class="secondary" onclick="openSettings()">⚙ 설정</button>
-</header>
+<body><div class="app">
+<header class="top"><div><h1>MY TRAVEL MANAGER</h1><div class="sub">나의 여행을 계획하고, 동행자와 안전하게 공유하세요.</div></div><button class="secondary" onclick="openSettings()">⚙ 설정</button></header>
 <main id="app"></main>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
 <script>
 const KEY='myTravelManager_v1', SHARE='share';
-let db=loadLocal(), client=null, session=null, active=null, page='home', readOnly=false, sharedTrip=null;
+let db=loadLocal(), client=null, session=null, active=null, page='home', readOnly=false, sharedTrip=null, dirty=false;
 const cfg=window.MTM_CONFIG||{};
-
-function loadLocal(){
-try{return JSON.parse(localStorage.getItem(KEY))||{trips:[]}}
-catch{return{trips:[]}}
-}
-
-function saveLocal(){
-localStorage.setItem(KEY,JSON.stringify(db))
-}
-
-function init(){
-if(cfg.url&&cfg.publishableKey&&window.supabase)
-client=window.supabase.createClient(cfg.url,cfg.publishableKey,{
-auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-})
-}
-
-function esc(v){
-return String(v??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]))
-}
-
-function won(v){
-return Number(v||0).toLocaleString('ko-KR')+'원'
-}
-
-function fmt(v){
-return v?new Date(v+'T00:00:00').toLocaleDateString('ko-KR'):'날짜 미정'
-}
-
-function stamp(t){
-t.updatedAt=new Date().toISOString();
-saveLocal();
-if(session&&!readOnly)
-cloudSave().catch(e=>alert('클라우드 저장 실패: '+e.message))
-}
-
-function trip(){
-return readOnly?sharedTrip:db.trips.find(x=>x.id===active)
-}
-
-function render(){
-const root=document.getElementById('app');
-if(readOnly){root.innerHTML=shareView();return}
-if(page==='home'){root.innerHTML=home();return}
-if(page==='settings'){root.innerHTML=settings();return}
-root.innerHTML=tripView()
-}
-
+function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY))||{trips:[]}}catch{return{trips:[]}}}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify(db))}
+function init(){if(cfg.url&&cfg.publishableKey&&window.supabase)client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function won(v){return Number(v||0).toLocaleString('ko-KR')+'원'}
+function fmt(v){return v?new Date(v+'T00:00:00').toLocaleDateString('ko-KR'):'날짜 미정'}
+function stamp(t){dirty=true;}
+function trip(){return readOnly?sharedTrip:db.trips.find(x=>x.id===active)}
+function render(){const root=document.getElementById('app');if(readOnly){root.innerHTML=shareView();return}if(page==='home'){root.innerHTML=home();return}if(page==='settings'){root.innerHTML=settings();return}root.innerHTML=tripView()}
 function home(){
-const list=[...db.trips].sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
-return `<section class="panel">
-<div class="row between">
-<h2>내 여행 목록</h2>
-<button onclick="newTrip()">＋ 새 여행 추가</button>
-</div>
-${list.length?`<div class="trip-list">${list.map(t=>`
-<article class="trip-card" onclick="openTrip('${t.id}')">
-<div class="row between">
-<span class="pill">${esc(t.country||'여행지 미정')}</span>
-<span class="muted">수정 ${t.updatedAt?new Date(t.updatedAt).toLocaleDateString('ko-KR'):'기록 없음'}</span>
-</div>
-<h3 style="margin-top:12px">${esc(t.name||'이름 없는 여행')}</h3>
-<p>${esc(t.cities||'도시 미정')} · ${fmt(t.start)}${t.end?' ~ '+fmt(t.end):''}</p>
-<p>예약 ${t.bookings?.length||0}건 · 일정 ${t.days?.length||0}일 · 지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</p>
-</article>`).join('')}</div>`:
-`<div class="empty">아직 등록된 여행이 없습니다.<br><br>새 여행 추가를 눌러 시작하세요.</div>`}
-</section>`
+ const list=[...db.trips].sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+ return `<section class="panel"><div class="row between"><h2>내 여행 목록</h2><div class="row">${dirty?'<button onclick="saveChanges(true)">저장</button>':''}<button onclick="newTrip()">＋ 새 여행 추가</button></div></div>
+ ${list.length?`<div class="trip-list">${list.map(t=>`<article class="trip-card" onclick="openTrip('${t.id}')"><div class="row between"><span class="pill">${esc(t.country||'여행지 미정')}</span><span class="muted">수정 ${t.updatedAt?new Date(t.updatedAt).toLocaleDateString('ko-KR'):'기록 없음'}</span></div><h3 style="margin-top:12px">${esc(t.name||'이름 없는 여행')}</h3><p>${esc(t.cities||'도시 미정')} · ${fmt(t.start)}${t.end?' ~ '+fmt(t.end):''}</p><p>예약 ${t.bookings?.length||0}건 · 일정 ${t.days?.length||0}일 · 지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</p></article>`).join('')}</div>`:`<div class="empty">아직 등록된 여행이 없습니다.<br><br>새 여행 추가를 눌러 시작하세요.</div>`}
+ </section>`;
 }
-
-function newTrip(){
-const t={
-id:crypto.randomUUID(),name:'새 여행',country:'',cities:'',
-start:'',end:'',people:'',budget:'',memo:'',
-bookings:[],days:[],
-checks:['여권 유효기간 확인','비자·입국신고 확인','항공권·숙소 바우처','여행자보험','환전·카드','유심/eSIM','날씨·안전정보','긴급 연락처'].map(name=>({name,done:false})),
-packing:['여권','항공권·숙소 예약내역','지갑·카드·현금','휴대전화·충전기','보조배터리','어댑터','상비약','의류'].map(name=>({name,done:false})),
-expenses:[],updatedAt:new Date().toISOString()
-};
-db.trips.push(t);
-active=t.id;
-saveLocal();
-page='trip';
-render();
-if(session)cloudSave().catch(console.error)
+function newTrip(){const t={id:crypto.randomUUID(),name:'새 여행',country:'',cities:'',start:'',end:'',people:'',budget:'',memo:'',bookings:[],days:[],checks:['여권 유효기간 확인','비자·입국신고 확인','항공권·숙소 바우처','여행자보험','환전·카드','유심/eSIM','날씨·안전정보','긴급 연락처'].map(name=>({name,done:false})),packing:['여권','항공권·숙소 예약내역','지갑·카드·현금','휴대전화·충전기','보조배터리','어댑터','상비약','의류'].map(name=>({name,done:false})),expenses:[],updatedAt:new Date().toISOString()};db.trips.push(t);active=t.id;dirty=true;page='trip';render()}
+function openTrip(id){active=id;page='trip';render()}
+function settings(){return `<section class="panel"><div class="row between"><h2>설정</h2><button class="secondary" onclick="goHome()">닫기</button></div><h3>계정 및 클라우드</h3><p class="status">${session?'로그인됨: '+esc(session.user.email):'로그인 전 · 이 기기의 여행 데이터만 사용 중'}</p><div class="row"><button onclick="googleLogin()">Google 로그인</button><button class="secondary" onclick="emailLogin()">이메일 로그인</button><button class="secondary" onclick="logout()">로그아웃</button></div><div class="notice" style="margin-top:12px">여행 수정 권한은 소유자 계정에만 있습니다. 공유 링크는 조회 전용입니다.</div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>자동화·연동</h3><p class="muted">여행 정보는 자동 저장되지 않습니다. 여행 상세 화면의 저장 버튼을 눌러야 기기와 클라우드에 반영됩니다. Gmail 자동 수집 및 백그라운드 푸시는 별도 연동 설정이 필요합니다.</p><div class="row"><button class="secondary" onclick="backup()">백업 내보내기</button><label class="row"><input type="file" accept="application/json" onchange="restore(event)">백업 가져오기</label></div><p class="status" id="cloudStatus"></p></section>`}
+function openSettings(){page='settings';render()}function goHome(){page='home';active=null;render()}
+function tripView(){const t=trip();if(!t)return home();return `<div class="row between" style="margin:16px 0"><button class="secondary" onclick="goHome()">← 내 여행 목록</button><div class="row"><button onclick="saveTrip()">저장</button><button class="secondary" onclick="shareTrip()">공유하기</button><button class="danger" onclick="deleteTrip()">삭제</button></div></div><section class="panel"><div class="row between"><h2>${esc(t.name)}</h2><span class="pill">나만 편집 가능</span></div><div class="grid2"><div class="field"><label>여행 이름</label><input value="${esc(t.name)}" onchange="setv('name',this.value)"></div><div class="field"><label>국가</label><input value="${esc(t.country)}" onchange="setv('country',this.value)"></div><div class="field"><label>도시</label><input value="${esc(t.cities)}" onchange="setv('cities',this.value)"></div><div class="field"><label>여행 인원</label><input value="${esc(t.people)}" onchange="setv('people',this.value)"></div><div class="field"><label>출발일</label><input type="date" value="${t.start||''}" onchange="setv('start',this.value)"></div><div class="field"><label>귀국일</label><input type="date" value="${t.end||''}" onchange="setv('end',this.value)"></div><div class="field"><label>총 예산(원)</label><input type="number" value="${esc(t.budget)}" onchange="setv('budget',this.value)"></div><div class="field"><label>메모</label><input value="${esc(t.memo)}" onchange="setv('memo',this.value)"></div></div></section>
+ <nav class="nav">${[['bookings','예약 관리'],['itinerary','일정'],['checks','출국 점검'],['packing','준비물'],['expenses','경비']].map(([k,n])=>`<button class="${page===k?'active':''}" onclick="page='${k}';render()">${n}</button>`).join('')}</nav>${section(t)}`;
 }
-
-function openTrip(id){
-active=id;
-page='trip';
-render()
-}
-
-function settings(){
-return `<section class="panel">
-<div class="row between">
-<h2>설정</h2>
-<button class="secondary" onclick="goHome()">닫기</button>
-</div>
-<h3>계정 및 클라우드</h3>
-<p class="status">${session?'로그인됨: '+esc(session.user.email):'로그인 전 · 이 기기의 여행 데이터만 사용 중'}</p>
-<div class="row">
-<button onclick="googleLogin()">Google 로그인</button>
-<button class="secondary" onclick="emailLogin()">이메일 로그인</button>
-<button class="secondary" onclick="logout()">로그아웃</button>
-</div>
-<div class="notice" style="margin-top:12px">여행 수정 권한은 소유자 계정에만 있습니다. 공유 링크는 조회 전용입니다.</div>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h3>자동화·연동</h3>
-<p class="muted">현재 제공 기능: 클라우드 자동 저장, 여행 공유 링크, JSON 백업. Gmail 자동 수집 및 백그라운드 푸시는 별도 연동 설정이 필요합니다.</p>
-<div class="row">
-<button class="secondary" onclick="backup()">백업 내보내기</button>
-<label class="row"><input type="file" accept="application/json" onchange="restore(event)">백업 가져오기</label>
-</div>
-<p class="status" id="cloudStatus"></p>
-</section>`
-}
-
-function openSettings(){page='settings';render()}
-function goHome(){page='home';active=null;render()}
-
-function tripView(){
-const t=trip();
-if(!t)return home();
-
-return `<div class="row between" style="margin:16px 0">
-<button class="secondary" onclick="goHome()">← 내 여행 목록</button>
-<div class="row">
-<button onclick="saveTrip()">저장</button>
-<button class="secondary" onclick="shareTrip()">공유하기</button>
-<button class="danger" onclick="deleteTrip()">삭제</button>
-</div>
-</div>
-<section class="panel">
-<div class="row between">
-<h2>${esc(t.name)}</h2>
-<span class="pill">나만 편집 가능</span>
-</div>
-<div class="grid2">
-<div class="field"><label>여행 이름</label><input value="${esc(t.name)}" onchange="setv('name',this.value)"></div>
-<div class="field"><label>국가</label><input value="${esc(t.country)}" onchange="setv('country',this.value)"></div>
-<div class="field"><label>도시</label><input value="${esc(t.cities)}" onchange="setv('cities',this.value)"></div>
-<div class="field"><label>여행 인원</label><input value="${esc(t.people)}" onchange="setv('people',this.value)"></div>
-<div class="field"><label>출발일</label><input type="date" value="${t.start||''}" onchange="setv('start',this.value)"></div>
-<div class="field"><label>귀국일</label><input type="date" value="${t.end||''}" onchange="setv('end',this.value)"></div>
-<div class="field"><label>총 예산(원)</label><input type="number" value="${esc(t.budget)}" onchange="setv('budget',this.value)"></div>
-<div class="field"><label>메모</label><input value="${esc(t.memo)}" onchange="setv('memo',this.value)"></div>
-</div>
-</section>
-<nav class="nav">
-${[['bookings','예약 관리'],['itinerary','일정'],['checks','출국 점검'],['packing','준비물'],['expenses','경비']].map(([k,n])=>`
-<button class="${page===k?'active':''}" onclick="page='${k}';render()">${n}</button>`).join('')}
-</nav>
-${section(t)}`
-}
-
 function section(t){
-if(page==='bookings')
-return `<section class="panel">
-<div class="row between"><h2>예약 관리</h2><button onclick="addBooking()">＋ 예약 추가</button></div>
-${(t.bookings||[]).map((b,i)=>`
-<div class="item">
-<b>${esc(b.type)} · ${esc(b.name)}</b>
-<p class="muted">${esc(b.date)} · ${esc(b.status)} · ${won(b.amount)} · 예약번호 ${esc(b.code)}</p>
-<button class="secondary" onclick="editBooking(${i})">수정</button>
-<button class="danger" onclick="removeItem('bookings',${i})">삭제</button>
-</div>`).join('')||'<div class="empty">예약이 없습니다.</div>'}
-</section>`;
-
-if(page==='itinerary')
-return `<section class="panel">
-<div class="row between"><h2>여행 일정</h2><button onclick="addDay()">＋ 날짜 추가</button></div>
-${(t.days||[]).map((d,i)=>`
-<div class="item">
-<b>${esc(d.label)} · ${fmt(d.date)}</b>
-<p>${esc(d.memo)}</p>
-${(d.places||[]).map((p,j)=>`<p>${j+1}. ${esc(p.time)} ${esc(p.name)} — ${esc(p.note)}</p>`).join('')}
-<button class="secondary" onclick="addPlace(${i})">장소 추가</button>
-<button class="danger" onclick="removeItem('days',${i})">날짜 삭제</button>
-</div>`).join('')||'<div class="empty">일정을 추가하세요.</div>'}
-</section>`;
-
-if(page==='checks'||page==='packing'){
-let key=page==='checks'?'checks':'packing';
-let title=page==='checks'?'출국 점검':'준비물';
-return `<section class="panel">
-<div class="row between"><h2>${title}</h2><button onclick="addCheck('${key}')">＋ 항목 추가</button></div>
-${(t[key]||[]).map((x,i)=>`
-<label class="check">
-<input type="checkbox" ${x.done?'checked':''} onchange="toggle('${key}',${i},this.checked)">
-<span>${esc(x.name)}</span>
-<button class="danger" onclick="removeItem('${key}',${i})">삭제</button>
-</label>`).join('')}
-</section>`
+ if(page==='bookings')return `<section class="panel"><div class="row between"><h2>예약 관리</h2><button onclick="addBooking()">＋ 예약 추가</button></div>${(t.bookings||[]).map((b,i)=>`<div class="item"><b>${esc(b.type)} · ${esc(b.name)}</b><p class="muted">${esc(b.date)} · ${esc(b.status)} · ${won(b.amount)} · 예약번호 ${esc(b.code)}</p><button class="secondary" onclick="editBooking(${i})">수정</button> <button class="danger" onclick="removeItem('bookings',${i})">삭제</button></div>`).join('')||'<div class="empty">예약이 없습니다.</div>'}</section>`;
+ if(page==='itinerary')return `<section class="panel"><div class="row between"><h2>여행 일정</h2><button onclick="addDay()">＋ 날짜 추가</button></div>${(t.days||[]).map((d,i)=>`<div class="item"><b>${esc(d.label)} · ${fmt(d.date)}</b><p>${esc(d.memo)}</p>${(d.places||[]).map((p,j)=>`<p>${j+1}. ${esc(p.time)} ${esc(p.name)} — ${esc(p.note)}</p>`).join('')}<button class="secondary" onclick="addPlace(${i})">장소 추가</button><button class="danger" onclick="removeItem('days',${i})">날짜 삭제</button></div>`).join('')||'<div class="empty">일정을 추가하세요.</div>'}</section>`;
+ if(page==='checks'||page==='packing'){let key=page==='checks'?'checks':'packing',title=page==='checks'?'출국 점검':'준비물';return `<section class="panel"><div class="row between"><h2>${title}</h2><button onclick="addCheck('${key}')">＋ 항목 추가</button></div>${(t[key]||[]).map((x,i)=>`<label class="check"><input type="checkbox" ${x.done?'checked':''} onchange="toggle('${key}',${i},this.checked)"><span>${esc(x.name)}</span><button class="danger" onclick="removeItem('${key}',${i})">삭제</button></label>`).join('')}</section>`}
+ if(page==='expenses')return `<section class="panel"><div class="row between"><h2>여행 경비</h2><button onclick="addExpense()">＋ 지출 추가</button></div><h3>누적 지출: ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</h3>${(t.expenses||[]).map((x,i)=>`<div class="item">${esc(x.date)} · ${esc(x.name)} · ${esc(x.category)} · <b>${won(x.amount)}</b> <button class="secondary" onclick="editExpense(${i})">수정</button><button class="danger" onclick="removeItem('expenses',${i})">삭제</button></div>`).join('')||'<div class="empty">지출 내역이 없습니다.</div>'}</section>`;
+ return '';
 }
-
-if(page==='expenses')
-return `<section class="panel">
-<div class="row between"><h2>여행 경비</h2><button onclick="addExpense()">＋ 지출 추가</button></div>
-<h3>누적 지출: ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</h3>
-${(t.expenses||[]).map((x,i)=>`
-<div class="item">
-${esc(x.date)} · ${esc(x.name)} · ${esc(x.category)} · <b>${won(x.amount)}</b>
-<button class="secondary" onclick="editExpense(${i})">수정</button>
-<button class="danger" onclick="removeItem('expenses',${i})">삭제</button>
-</div>`).join('')||'<div class="empty">지출 내역이 없습니다.</div>'}
-</section>`;
-
-return ''
-}
-
-async function saveTrip(){
-const t=trip();
-if(!t)return;
-stamp(t);
-try{
-if(session)await cloudSave();
-alert('여행 정보가 저장되었습니다.');
-goHome()
-}catch(e){
-alert('기기에는 저장했지만 클라우드 저장에 실패했습니다: '+e.message)
-}
-}
-
-function setv(k,v){
-const t=trip();
-t[k]=v;
-stamp(t)
-}
-
-function addBooking(){
-form('예약 추가',[
-['type','구분','항공'],['name','항목명',''],['date','이용일',''],
-['status','상태','예약 완료'],['amount','금액',''],['code','예약번호','']
-],o=>{trip().bookings.push(o);stamp(trip());render()})
-}
-
-function editBooking(i){
-const b=trip().bookings[i];
-form('예약 수정',Object.entries({
-type:'구분',name:'항목명',date:'이용일',status:'상태',amount:'금액',code:'예약번호'
-}).map(([k,l])=>[k,l,b[k]||'']),o=>{
-trip().bookings[i]=o;stamp(trip());render()
-})
-}
-
-function addDay(){
-form('날짜 추가',[
-['label','표시 이름','Day '+(trip().days.length+1)],
-['date','날짜',''],['memo','메모','']
-],o=>{o.places=[];trip().days.push(o);stamp(trip());render()})
-}
-
-function addPlace(i){
-form('장소 추가',[
-['name','장소명',''],['time','시간',''],['note','메모','']
-],o=>{trip().days[i].places.push(o);stamp(trip());render()})
-}
-
-function addCheck(k){
-const n=prompt('항목 이름');
-if(n){trip()[k].push({name:n,done:false});stamp(trip());render()}
-}
-
-function toggle(k,i,v){
-trip()[k][i].done=v;
-stamp(trip())
-}
-
-function addExpense(){
-form('지출 추가',[
-['date','날짜',''],['name','항목',''],
-['category','분류','식비'],['amount','금액(원)','']
-],o=>{trip().expenses.push(o);stamp(trip());render()})
-}
-
-function editExpense(i){
-const x=trip().expenses[i];
-form('지출 수정',Object.entries({
-date:'날짜',name:'항목',category:'분류',amount:'금액'
-}).map(([k,l])=>[k,l,x[k]||'']),o=>{
-trip().expenses[i]=o;stamp(trip());render()
-})
-}
-
-function form(title,fields,done){
-const vals=fields.map(([k,l,v])=>`
-<div class="field"><label>${l}</label><input id="f_${k}" value="${esc(v)}"></div>
-`).join('');
-const d=document.createElement('dialog');
-d.innerHTML=`<form method="dialog" class="panel" style="min-width:min(90vw,420px)">
-<h2>${title}</h2>${vals}
-<div class="row">
-<button value="cancel" class="secondary">취소</button>
-<button id="saveForm" type="button">저장</button>
-</div>
-</form>`;
-document.body.append(d);
-d.showModal();
-d.querySelector('#saveForm').onclick=()=>{
-const o={};
-fields.forEach(([k])=>o[k]=d.querySelector('#f_'+k).value);
-d.close();
-d.remove();
-done(o)
-};
-d.addEventListener('close',()=>d.remove())
-}
-
-function removeItem(k,i){
-if(confirm('삭제할까요?')){
-trip()[k].splice(i,1);
-stamp(trip());
-render()
-}
-}
-
-function deleteTrip(){
-if(confirm('이 여행을 삭제할까요?')){
-db.trips=db.trips.filter(x=>x.id!==active);
-saveLocal();
-if(session)cloudSave();
-goHome()
-}
-}
-
-async function googleLogin(){
-if(!client)return alert('config.js 설정을 확인하세요.');
-const {error}=await client.auth.signInWithOAuth({
-provider:'google',
-options:{redirectTo:location.origin+location.pathname}
-});
-if(error)alert(error.message)
-}
-
-async function emailLogin(){
-if(!client)return alert('config.js 설정을 확인하세요.');
-const email=prompt('이메일 주소'),password=prompt('비밀번호');
-if(!email||!password)return;
-const {error}=await client.auth.signInWithPassword({email,password});
-if(error)alert(error.message);
-else await loadCloud()
-}
-
-async function logout(){
-if(client)await client.auth.signOut();
-session=null;
-alert('로그아웃했습니다.')
-}
-
-async function loadCloud(){
-if(!client)return;
-const {data:{session:s}}=await client.auth.getSession();
-session=s;
-if(!s)return;
-const {data,error}=await client.from('travel_backups')
-.select('payload').eq('user_id',s.user.id).maybeSingle();
-if(error){alert('클라우드 조회 실패: '+error.message);return}
-if(data?.payload){db=data.payload;saveLocal()}
-else{await cloudSave()}
-render()
-}
-
-async function cloudSave(){
-if(!client||!session)return;
-const {error}=await client.from('travel_backups').upsert({
-user_id:session.user.id,
-payload:db,
-updated_at:new Date().toISOString()
-},{onConflict:'user_id'});
-if(error)throw error
-}
-
-async function shareTrip(){
-if(!session)return alert('공유 링크를 만들려면 먼저 설정에서 Google 로그인을 하세요.');
-const t=trip();
-const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
-const payload=JSON.parse(JSON.stringify(t));
-const {error}=await client.from('public_trip_shares').upsert({
-token,owner_id:session.user.id,payload,updated_at:new Date().toISOString()
-},{onConflict:'token'});
-if(error){
-alert('공유 링크 생성 실패: '+error.message+'\n공유용 SQL을 먼저 실행했는지 확인하세요.');
-return
-}
-const url=location.origin+location.pathname+'?share='+token;
-prompt('아래 공유 링크를 동행자에게 전달하세요. 조회 전용입니다.',url)
-}
-
-async function loadShare(token){
-if(!client)return alert('공유 데이터를 불러올 수 없습니다.');
-const {data,error}=await client.from('public_trip_shares')
-.select('payload').eq('token',token).maybeSingle();
-if(error||!data){
-document.getElementById('app').innerHTML='<section class="panel"><h2>공유 여행을 찾을 수 없습니다.</h2><p>링크가 만료되었거나 공유가 해제되었습니다.</p></section>';
-return
-}
-sharedTrip=data.payload;
-readOnly=true;
-render()
-}
-
-function shareView(){
-const t=sharedTrip;
-return `<section class="panel">
-<div class="row between">
-<h2>MY TRAVEL MANAGER · 공유 여행</h2>
-<span class="pill">읽기 전용</span>
-</div>
-<h2>${esc(t.name)}</h2>
-<p>${esc(t.country)} · ${esc(t.cities)} · ${fmt(t.start)} ~ ${fmt(t.end)}</p>
-<div class="tiles">
-${[['bookings','예약 관리'],['days','일정'],['checks','출국 점검'],['packing','준비물'],['expenses','경비']].map(([k,n])=>`
-<div class="tile"><b>${n}</b><p class="muted">${
-k==='bookings'?(t.bookings||[]).length+'건':
-k==='days'?(t.days||[]).length+'일':
-k==='expenses'?(t.expenses||[]).length+'건':
-(t[k]||[]).length+'개 항목'
-}</p></div>`).join('')}
-</div>
-</section>
-<section class="panel">
-<h2>예약 내역</h2>
-${(t.bookings||[]).map(b=>`
-<div class="item"><b>${esc(b.type)} · ${esc(b.name)}</b>
-<p>${esc(b.date)} · ${esc(b.status)} · ${won(b.amount)} · 예약번호 ${esc(b.code)}</p></div>
-`).join('')||'<p class="muted">예약 내역 없음</p>'}
-</section>
-<section class="panel">
-<h2>여행 일정</h2>
-${(t.days||[]).map(d=>`
-<div class="item"><b>${esc(d.label)} · ${fmt(d.date)}</b>
-${(d.places||[]).map(p=>`<p>${esc(p.time)} ${esc(p.name)} · ${esc(p.note)}</p>`).join('')}
-</div>`).join('')||'<p class="muted">일정 없음</p>'}
-</section>
-${[['checks','출국 점검'],['packing','준비물']].map(([k,n])=>`
-<section class="panel"><h2>${n}</h2>
-${(t[k]||[]).map(x=>`<p>${x.done?'☑':'□'} ${esc(x.name)}</p>`).join('')}
-</section>`).join('')}
-<section class="panel">
-<h2>여행 경비</h2>
-<h3>총 지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</h3>
-${(t.expenses||[]).map(x=>`
-<div class="item">${esc(x.date)} · ${esc(x.name)} · ${esc(x.category)} · ${won(x.amount)}</div>
-`).join('')||'<p class="muted">지출 내역 없음</p>'}
-</section>`
-}
-
-function backup(){
-const a=document.createElement('a');
-const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
-a.href=u;
-a.download='my-travel-manager-backup.json';
-a.click();
-URL.revokeObjectURL(u)
-}
-
-function restore(e){
-const f=e.target.files[0];
-if(!f)return;
-const r=new FileReader();
-r.onload=()=>{
-try{
-const x=JSON.parse(r.result);
-if(!Array.isArray(x.trips))throw Error();
-db=x;
-saveLocal();
-if(session)cloudSave();
-render();
-alert('백업을 가져왔습니다.')
-}catch{
-alert('백업 파일 형식이 올바르지 않습니다.')
-}
-};
-r.readAsText(f)
-}
-
+async function saveTrip(){await saveChanges(true)}
+async function saveChanges(returnHome=false){if(active){const t=trip();if(t)t.updatedAt=new Date().toISOString()}try{saveLocal();if(session)await cloudSave();dirty=false;render();alert('여행 정보가 저장되었습니다.');if(returnHome)goHome()}catch(e){alert('기기에는 저장했지만 클라우드 저장에 실패했습니다: '+e.message)}}
+function setv(k,v){const t=trip();t[k]=v;stamp(t)}
+function addBooking(){form('예약 추가',[['type','구분','항공'],['name','항목명',''],['date','이용일',''],['status','상태','예약 완료'],['amount','금액',''],['code','예약번호','']],o=>{trip().bookings.push(o);stamp(trip());render()})}
+function editBooking(i){const b=trip().bookings[i];form('예약 수정',Object.entries({type:'구분',name:'항목명',date:'이용일',status:'상태',amount:'금액',code:'예약번호'}).map(([k,l])=>[k,l,b[k]||'']),o=>{trip().bookings[i]=o;stamp(trip());render()})}
+function addDay(){form('날짜 추가',[['label','표시 이름','Day '+(trip().days.length+1)],['date','날짜',''],['memo','메모','']],o=>{o.places=[];trip().days.push(o);stamp(trip());render()})}
+function addPlace(i){form('장소 추가',[['name','장소명',''],['time','시간',''],['note','메모','']],o=>{trip().days[i].places.push(o);stamp(trip());render()})}
+function addCheck(k){const n=prompt('항목 이름');if(n){trip()[k].push({name:n,done:false});stamp(trip());render()}}
+function toggle(k,i,v){trip()[k][i].done=v;stamp(trip())}
+function addExpense(){form('지출 추가',[['date','날짜',''],['name','항목',''],['category','분류','식비'],['amount','금액(원)','']],o=>{trip().expenses.push(o);stamp(trip());render()})}
+function editExpense(i){const x=trip().expenses[i];form('지출 수정',Object.entries({date:'날짜',name:'항목',category:'분류',amount:'금액'}).map(([k,l])=>[k,l,x[k]||'']),o=>{trip().expenses[i]=o;stamp(trip());render()})}
+function form(title,fields,done){const vals=fields.map(([k,l,v])=>`<div class="field"><label>${l}</label><input id="f_${k}" value="${esc(v)}"></div>`).join('');const d=document.createElement('dialog');d.innerHTML=`<form method="dialog" class="panel" style="min-width:min(90vw,420px)"><h2>${title}</h2>${vals}<div class="row"><button value="cancel" class="secondary">취소</button><button id="saveForm" type="button">저장</button></div></form>`;document.body.append(d);d.showModal();d.querySelector('#saveForm').onclick=()=>{const o={};fields.forEach(([k])=>o[k]=d.querySelector('#f_'+k).value);d.close();d.remove();done(o)};d.addEventListener('close',()=>d.remove())}
+function removeItem(k,i){if(confirm('삭제할까요?')){trip()[k].splice(i,1);stamp(trip());render()}}
+function deleteTrip(){if(confirm('이 여행을 삭제할까요? 저장 버튼을 눌러야 삭제 내용이 최종 반영됩니다.')){db.trips=db.trips.filter(x=>x.id!==active);active=null;dirty=true;goHome()}}
+async function googleLogin(){if(!client)return alert('config.js 설정을 확인하세요.');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)alert(error.message)}
+async function emailLogin(){if(!client)return alert('config.js 설정을 확인하세요.');const email=prompt('이메일 주소'),password=prompt('비밀번호');if(!email||!password)return;const {error}=await client.auth.signInWithPassword({email,password});if(error)alert(error.message);else await loadCloud()}
+async function logout(){if(client)await client.auth.signOut();session=null;alert('로그아웃했습니다.')}
+async function loadCloud(){if(!client)return;const {data:{session:s}}=await client.auth.getSession();session=s;if(!s)return;const {data,error}=await client.from('travel_backups').select('payload').eq('user_id',s.user.id).maybeSingle();if(error){alert('클라우드 조회 실패: '+error.message);return}if(data?.payload){db=data.payload;saveLocal();dirty=false}render()}
+async function cloudSave(){if(!client||!session)return;const {error}=await client.from('travel_backups').upsert({user_id:session.user.id,payload:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
+async function shareTrip(){if(dirty)return alert('저장되지 않은 변경사항이 있습니다. 먼저 저장 버튼을 눌러주세요.');if(!session)return alert('공유 링크를 만들려면 먼저 설정에서 Google 로그인을 하세요.');const t=trip();const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');const payload=JSON.parse(JSON.stringify(t));const {error}=await client.from('public_trip_shares').upsert({token,owner_id:session.user.id,payload,updated_at:new Date().toISOString()},{onConflict:'token'});if(error){alert('공유 링크 생성 실패: '+error.message+'\n공유용 SQL을 먼저 실행했는지 확인하세요.');return}const url=location.origin+location.pathname+'?share='+token;prompt('아래 공유 링크를 동행자에게 전달하세요. 조회 전용입니다.',url)}
+async function loadShare(token){if(!client)return alert('공유 데이터를 불러올 수 없습니다.');const {data,error}=await client.from('public_trip_shares').select('payload').eq('token',token).maybeSingle();if(error||!data){document.getElementById('app').innerHTML='<section class="panel"><h2>공유 여행을 찾을 수 없습니다.</h2><p>링크가 만료되었거나 공유가 해제되었습니다.</p></section>';return}sharedTrip=data.payload;readOnly=true;render()}
+function shareView(){const t=sharedTrip;return `<section class="panel"><div class="row between"><h2>MY TRAVEL MANAGER · 공유 여행</h2><span class="pill">읽기 전용</span></div><h2>${esc(t.name)}</h2><p>${esc(t.country)} · ${esc(t.cities)} · ${fmt(t.start)} ~ ${fmt(t.end)}</p><div class="tiles">${[['bookings','예약 관리'],['days','일정'],['checks','출국 점검'],['packing','준비물'],['expenses','경비']].map(([k,n])=>`<div class="tile"><b>${n}</b><p class="muted">${k==='bookings'?(t.bookings||[]).length+'건':k==='days'?(t.days||[]).length+'일':k==='expenses'?(t.expenses||[]).length+'건':(t[k]||[]).length+'개 항목'}</p></div>`).join('')}</div></section>
+ <section class="panel"><h2>예약 내역</h2>${(t.bookings||[]).map(b=>`<div class="item"><b>${esc(b.type)} · ${esc(b.name)}</b><p>${esc(b.date)} · ${esc(b.status)} · ${won(b.amount)} · 예약번호 ${esc(b.code)}</p></div>`).join('')||'<p class="muted">예약 내역 없음</p>'}</section>
+ <section class="panel"><h2>여행 일정</h2>${(t.days||[]).map(d=>`<div class="item"><b>${esc(d.label)} · ${fmt(d.date)}</b>${(d.places||[]).map(p=>`<p>${esc(p.time)} ${esc(p.name)} · ${esc(p.note)}</p>`).join('')}</div>`).join('')||'<p class="muted">일정 없음</p>'}</section>
+ ${[['checks','출국 점검'],['packing','준비물']].map(([k,n])=>`<section class="panel"><h2>${n}</h2>${(t[k]||[]).map(x=>`<p>${x.done?'☑':'□'} ${esc(x.name)}</p>`).join('')}</section>`).join('')}
+ <section class="panel"><h2>여행 경비</h2><h3>총 지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</h3>${(t.expenses||[]).map(x=>`<div class="item">${esc(x.date)} · ${esc(x.name)} · ${esc(x.category)} · ${won(x.amount)}</div>`).join('')||'<p class="muted">지출 내역 없음</p>'}</section>`}
+function backup(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='my-travel-manager-backup.json';a.click();URL.revokeObjectURL(u)}
+function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.trips))throw Error();db=x;dirty=true;render();alert('백업을 불러왔습니다. 변경사항을 반영하려면 저장 버튼을 누르세요.')}catch{alert('백업 파일 형식이 올바르지 않습니다.')}};r.readAsText(f)}
 init();
-
-(async()=>{
-if(client){
-const {data:{session:s}}=await client.auth.getSession();
-session=s;
-if(s){await loadCloud()}
-client.auth.onAuthStateChange(async(e,s)=>{
-session=s;
-if(e==='SIGNED_IN')await loadCloud()
-})
-}
-const token=new URLSearchParams(location.search).get('share');
-if(token)await loadShare(token);
-else render()
-})();
-</script>
-</body>
-</html>
+(async()=>{if(client){const {data:{session:s}}=await client.auth.getSession();session=s;if(s){await loadCloud()}client.auth.onAuthStateChange(async(e,s)=>{session=s;if(e==='SIGNED_IN')await loadCloud()})}
+const token=new URLSearchParams(location.search).get('share');if(token)await loadShare(token);else render()})();
+</script></body></html>
