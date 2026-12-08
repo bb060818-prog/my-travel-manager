@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#142b3b">
+<meta name="theme-color" content="#7BC96F">
 <title>MY TRAVEL MANAGER</title>
 
 <style>
@@ -115,7 +115,37 @@ dialog .panel{margin:0;border:0}
 .settings-link{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0;text-align:left;padding:16px}.route-map{height:300px;width:100%;border-radius:10px;margin:10px 0;z-index:0}.route-actions{margin:10px 0}.route-actions a{color:var(--teal)}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap"><style id="pixel-theme">
+:root{--navy:#3B2314;--teal:#206D1F;--bg:#FFF9EE;--line:#8B5E3C;--muted:#73563e;--red:#a82d26}
+body{background:var(--bg);color:#3B2314;font-family:'Noto Sans KR',sans-serif}
+.app{max-width:672px;padding:0 16px 100px;background:#FFF9EE;min-height:100dvh}
+.top{background:#7BC96F;border:3px solid #3B2314;box-shadow:0 4px #3B2314;padding:16px 12px;margin:0 -4px 18px;border-radius:4px}
+h1,h2,h3,button,.pill{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400}
+h1{letter-spacing:0;font-size:27px}h2{font-size:23px}h3{font-size:20px}
+button{background:#7BC96F;color:#3B2314;border:2px solid #3B2314;border-radius:4px;box-shadow:0 3px #3B2314;padding:8px 12px}
+button:active{transform:translateY(2px);box-shadow:0 1px #3B2314}
+button.secondary{background:#FFF4D6;color:#3B2314}button.danger{background:#FFDAD5;color:#8d1411}
+.panel,.trip-card,.tile{background:#FFF4D6;border:2px solid #3B2314;border-radius:6px;box-shadow:0 4px #3B2314}
+.trip-list{grid-template-columns:1fr}.trip-card{background:#fff9ee;border-left:8px solid #7BC96F}
+.pill{background:#FFD84D;color:#3B2314;border:1px solid #3B2314;border-radius:3px;font-size:14px}
+.item{background:#fff9ee;border:2px solid #8B5E3C;border-radius:4px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+.field input,.field textarea,.field select{border:2px solid #8B5E3C;border-radius:4px;background:#fffdf6;color:#3B2314}
+.field label,.muted,.sub,.status{color:#73563e}
+.notice,.empty,.sharebox{background:#fff9ee;border-color:#8B5E3C;color:#73563e;border-radius:4px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:672px;width:100%;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#FFF4D6;border:2px solid #3B2314;z-index:500;gap:5px}
+.nav button{background:var(--tab);color:#3B2314;box-shadow:0 2px #3B2314;border-radius:4px;font-size:14px;padding:7px 1px;opacity:.78}
+.nav button.active{background:var(--tab);opacity:1;transform:translateY(-3px);box-shadow:0 5px #3B2314}
+.nav button:nth-child(1){--tab:#8FD3F4}.nav button:nth-child(2){--tab:#F7A8B8}.nav button:nth-child(3){--tab:#7BC96F}.nav button:nth-child(4){--tab:#FFA952}.nav button:nth-child(5){--tab:#FFD84D}
+.nav button span{display:block;font-size:21px;line-height:1.3}
+#menuContent{--category:#8FD3F4}#menuContent[data-menu=itinerary]{--category:#F7A8B8}#menuContent[data-menu=checks]{--category:#7BC96F}#menuContent[data-menu=packing]{--category:#FFA952}#menuContent[data-menu=expenses]{--category:#FFD84D}
+#menuContent>.panel>.row:first-child{background:var(--category);margin:-17px -17px 15px;padding:12px;border-bottom:2px solid #3B2314}#menuContent>.panel>.row:first-child h2{margin:0}
+.check{background:#fff9ee;border:2px solid #8B5E3C;border-radius:4px;padding:10px;margin:8px 0}.check span{flex:1}.check input{accent-color:#206D1F;width:20px;height:20px}.check:has(input:checked){background:#dcefd5}.check:has(input:checked) span{text-decoration:line-through}
+dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:0 5px #3B2314}dialog .panel{box-shadow:none}
+.farm-banner{background:#8FD3F4;border:2px solid #3B2314;border-radius:5px;overflow:hidden;margin:12px 0 18px;box-shadow:0 4px #3B2314}.farm-banner svg{display:block;width:100%;height:110px}.farm-caption{background:#FFF4D6;border-top:2px solid #3B2314;padding:12px;font-family:'Do Hyeon',sans-serif;font-size:19px}
+.progress-track{height:16px;background:#F2D5B6;border:2px solid #3B2314;margin:8px 0 14px}.progress-track i{display:block;height:100%;background:#7BC96F}
+.budget-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.budget-grid div{border:2px solid #3B2314;background:#fff9ee;padding:8px;overflow-wrap:anywhere}.budget-grid b{display:block;font-size:14px}
+@media(max-width:680px){.app{padding:0 12px 100px}.top h1{font-size:23px}.nav button{font-size:12px}.nav button span{font-size:19px}#menuContent>.panel>.row:first-child{margin:-14px -14px 12px}.row{gap:6px}button{padding:7px 9px}}
+</style></head>
 
 <body>
 <div class="app">
@@ -264,10 +294,11 @@ function home(){
   );
 
   return `
+  <div class="farm-banner"><svg viewBox="0 0 320 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges"><rect width="320" height="110" fill="#8FD3F4"/><path d="M15 20h40v8h16v12H7V28h8zM230 12h38v8h16v12h-66V20h12z" fill="#fff9ee"/><rect y="70" width="320" height="40" fill="#7BC96F"/><path d="M0 88h320v22H0z" fill="#8B5E3C"/><path d="M0 88h320v6H0z" fill="#C98A55"/><path d="M32 53h48v35H32z" fill="#FFF4D6" stroke="#3B2314" stroke-width="3"/><path d="M18 54V43h9V32h13V24h32v8h13v11h9v11z" fill="#E8574A" stroke="#3B2314" stroke-width="3"/><path d="M48 67h15v21H48z" fill="#8B5E3C"/><path d="M35 36h10v8H35zM67 33h10v8H67z" fill="#FFF4D6"/><path d="M120 88V69h-8V58h10v9h8V53h10v17h-10v18zM177 88V69h-8V58h10v9h8V53h10v17h-10v18zM234 88V69h-8V58h10v9h8V53h10v17h-10v18z" fill="#206D1F"/><path d="M123 48h12v10h-12zM180 48h12v10h-12zM237 48h12v10h-12z" fill="#FFD84D"/></svg><div class="farm-caption">🌱 나의 여행 밭 · 새로운 여행을 심어보세요!</div></div>
   <section class="panel">
     <div class="row between">
-      <h2>내 여행 목록</h2>
-      <button onclick="newTrip()">＋ 새 여행 추가</button>
+      <h2>내 여행 밭</h2>
+      <button onclick="newTrip()">＋ 새 여행 심기</button>
     </div>
 
     ${list.length?`
@@ -491,22 +522,22 @@ function tripView(){
 
   <nav class="nav">
     <button class="${detailMenu==='bookings'?'active':''}"
-      onclick="selectMenu('bookings')">예약</button>
+      onclick="selectMenu('bookings')"><span aria-hidden="true">✈️</span>예약</button>
 
     <button class="${detailMenu==='itinerary'?'active':''}"
-      onclick="selectMenu('itinerary')">일정</button>
+      onclick="selectMenu('itinerary')"><span aria-hidden="true">🗺️</span>일정</button>
 
     <button class="${detailMenu==='checks'?'active':''}"
-      onclick="selectMenu('checks')">출국 점검</button>
+      onclick="selectMenu('checks')"><span aria-hidden="true">🌱</span>출국 점검</button>
 
     <button class="${detailMenu==='packing'?'active':''}"
-      onclick="selectMenu('packing')">준비물</button>
+      onclick="selectMenu('packing')"><span aria-hidden="true">🎒</span>준비물</button>
 
     <button class="${detailMenu==='expenses'?'active':''}"
-      onclick="selectMenu('expenses')">경비</button>
+      onclick="selectMenu('expenses')"><span aria-hidden="true">🪙</span>경비</button>
   </nav>
 
-  <section id="menuContent">
+  <section id="menuContent" data-menu="${detailMenu}">
     ${section(t)}
   </section>`;
 }
@@ -787,6 +818,7 @@ function addCheck(k){
 function toggle(k,i,v){
   trip()[k][i].done=v;
   dirty=true;
+  const items=trip()[k],n=items.filter(x=>x.done).length,c=document.getElementById('questCount'),p=document.getElementById('questProgress');if(c)c.textContent=n+'/'+items.length+' 완료';if(p)p.style.width=(items.length?100*n/items.length:0)+'%';
 }
 
 function removeItem(k,i){
@@ -839,7 +871,7 @@ function section(t){
     return `
     <section class="panel">
       <div class="row between">
-        <h2>예약 관리</h2>
+        <h2>✈ 예약 보관함</h2>
         <button onclick="addBooking()">＋ 예약 추가</button>
       </div>
 
@@ -861,7 +893,7 @@ function section(t){
     return `
     <section class="panel">
       <div class="row between">
-        <h2>여행 일정</h2>
+        <h2>🗺 여행 일정</h2>
         <button onclick="addDay()">＋ 날짜 추가</button>
       </div>
 
@@ -884,7 +916,7 @@ function section(t){
 
   if(detailMenu==='checks'||detailMenu==='packing'){
     const key=detailMenu;
-    const title=key==='checks'?'출국 점검':'준비물';
+    const title=key==='checks'?'🌱 출국 퀘스트':'🎒 여행 가방';
 
     return `
     <section class="panel">
@@ -893,6 +925,7 @@ function section(t){
         <button onclick="addCheck('${key}')">＋ 항목 추가</button>
       </div>
 
+      <div class="muted" id="questCount">${(t[key]||[]).filter(x=>x.done).length}/${(t[key]||[]).length} 완료</div><div class="progress-track"><i id="questProgress" style="width:${(t[key]||[]).length?100*(t[key]||[]).filter(x=>x.done).length/t[key].length:0}%"></i></div>
       ${(t[key]||[]).map((x,i)=>`
         <label class="check">
           <input type="checkbox"
@@ -912,14 +945,11 @@ function section(t){
     return `
     <section class="panel">
       <div class="row between">
-        <h2>여행 경비</h2>
+        <h2>🪙 동전 주머니</h2>
         <button onclick="addExpense()">＋ 지출 추가</button>
       </div>
 
-      <h3>
-        누적 지출:
-        ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}
-      </h3>
+      <div class="budget-grid"><div>총 예산<b>${won(t.budget)}</b></div><div>사용 금액<b>${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</b></div><div>남은 금액<b>${won(Number(t.budget||0)-(t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</b></div></div>
 
       ${(t.expenses||[]).map((x,i)=>`
         <div class="item">
