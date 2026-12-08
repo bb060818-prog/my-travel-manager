@@ -235,9 +235,17 @@ function won(v){
   return Number(v||0).toLocaleString('ko-KR')+'원';
 }
 
+function normalizeDate(v){
+ const m=String(v||'').trim().match(/^(\d{4}|\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*[.일]?$/);
+ if(!m)return '';
+ const y=Number(m[1])+(m[1].length===2?2000:0),mo=Number(m[2]),d=Number(m[3]);
+ const iso=String(y).padStart(4,'0')+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ const dt=new Date(iso+'T00:00:00Z');
+ return Number.isFinite(dt.getTime())&&dt.toISOString().slice(0,10)===iso?iso:'';
+}
 function fmt(v){
-  if(!v)return '날짜 미정';
-  return new Date(v+'T00:00:00').toLocaleDateString('ko-KR');
+ const iso=normalizeDate(v);
+ return iso?new Date(iso+'T00:00:00').toLocaleDateString('ko-KR'):'날짜 미정';
 }
 
 function period(t){
@@ -743,7 +751,7 @@ function drawRoute(day=-1){
  const t=trip(),el=document.getElementById('overviewMap'),list=document.getElementById('overviewList'),status=document.getElementById('overviewStatus');if(!t||!el)return;
  clearRouteMap();routeDay=day;const days=t.days||[],selected=days.map((d,i)=>({d,i})).filter(x=>day===-1||x.i===day);
  document.querySelectorAll('[data-route]').forEach(b=>b.classList.toggle('active',Number(b.dataset.route)===day));
- list.innerHTML=selected.map(({d,i})=>'<div class="route-day"><b style="color:'+routeColor(i)+'">DAY '+(i+1)+'</b> · '+esc(d.label||'')+' '+esc(d.date||'')+(d.memo?'<p>'+esc(d.memo)+'</p>':'')+(d.places||[]).map((p,j)=>'<button class="route-stop" onclick="focusRoute('+i+','+j+')"><span style="background:'+routeColor(i)+'">'+(j+1)+'</span><span>'+esc(p.time||'')+' '+esc(p.name||'')+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</span></button>').join('')+routeExternal(t,d)+'</div>').join('');
+ list.innerHTML=selected.map(({d,i})=>'<div class="route-day"><b style="color:'+routeColor(i)+'">DAY '+(i+1)+'</b> · '+esc(fmt(d.date))+(d.memo?'<p>'+esc(d.memo)+'</p>':'')+(d.places||[]).map((p,j)=>'<button class="route-stop" onclick="focusRoute('+i+','+j+')"><span style="background:'+routeColor(i)+'">'+(j+1)+'</span><span>'+esc(p.time||'')+' '+esc(p.name||'')+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</span></button>').join('')+routeExternal(t,d)+'</div>').join('');
  const points=[];let missing=0,lines=0;
  if(!window.L){status.textContent='지도 라이브러리를 불러오지 못했습니다.';return;}
  const map=routeMapInstance=L.map(el,{scrollWheelZoom:false}).setView([20,0],2);
@@ -821,7 +829,7 @@ function showShareDialog(url){
 function addDay(){
   form('날짜 추가',[
     ['label','표시 이름','Day '+(trip().days.length+1)],
-    ['date','날짜',''],
+    ['date','날짜','','date'],
     ['memo','메모','']
   ],o=>{
     o.places=[];
@@ -831,6 +839,15 @@ function addDay(){
   });
 }
 
+function editDay(i){
+ if(readOnly||!trip())return;
+ const d=trip().days[i];
+ form('날짜 수정',[
+ ['label','표시 이름',d.label||'Day '+(i+1)],
+ ['date','날짜',d.date||'','date'],
+ ['memo','메모',d.memo||'']
+ ],o=>{Object.assign(d,o);dirty=true;render();});
+}
 function addPlace(i){
   form('장소 추가',[
     ['name','장소명',''],
@@ -949,6 +966,7 @@ function section(t){
           `).join('')}
 
           ${dayMap(t,d,i)}
+          <button class="secondary" onclick="editDay(${i})">날짜 수정</button>
           <button class="secondary" onclick="addPlace(${i})">장소 추가</button>
           <button class="danger" onclick="removeItem('days',${i})">날짜 삭제</button>
         </div>
@@ -1015,10 +1033,10 @@ function section(t){
 function form(title,fields,done){
   const d=document.createElement('dialog');
 
-  const vals=fields.map(([k,l,v])=>`
+  const vals=fields.map(([k,l,v,type='text'])=>`
     <div class="field">
       <label>${l}</label>
-      <input id="f_${k}" value="${esc(v)}">
+      <input id="f_${k}" type="${type==='date'?'date':'text'}" value="${esc(type==='date'?normalizeDate(v):v)}">
     </div>
   `).join('');
 
