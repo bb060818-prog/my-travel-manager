@@ -148,7 +148,8 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 .home-trips .trip-list{gap:8px}.home-trips .compact-trip{padding:7px 9px;box-shadow:0 2px #3B2314}.compact-trip h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}.compact-trip .row{flex-wrap:nowrap}.compact-trip button{flex-shrink:0;padding:3px 8px;font-size:13px}.compact-trip p{margin:3px 0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.compact-trip .pill{font-size:11px;padding:1px 5px}
 @media(max-width:680px){.farm-banner{margin:5px 0 9px}.farm-banner svg{height:42px}.farm-caption{padding:4px 8px;font-size:14px}.top{padding:9px 10px;margin-bottom:9px}.home-trips{padding:9px}.home-trips h2{margin:0;font-size:20px}.home-trips>.row{margin-bottom:8px}.home-trips>.row button{padding:5px 8px;font-size:13px}}
 #overviewMap{height:340px;border:2px solid #8B5E3C;border-radius:4px;z-index:1}.route-tabs,.shared-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px 0 10px}.route-tabs button,.shared-tabs button{white-space:nowrap;flex-shrink:0;font-size:13px}.route-tabs button.active,.shared-tabs button.active{background:#FFD84D}.route-pin span{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;width:28px;height:28px;color:white;font-weight:bold;box-shadow:0 1px 4px #555}.route-day{padding:9px 0;border-bottom:1px solid #8B5E3C}.route-stop{display:flex;align-items:center;gap:8px;text-align:left;background:#fff9ee!important;box-shadow:none;border:0;width:100%;padding:6px}.route-stop>span:first-child{color:white;border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}.route-stop small{display:block;color:#73563e}.shared-tabs{flex-wrap:wrap}.route-overview .route-actions{margin:6px 0}@media(max-width:680px){#overviewMap{height:300px}}
-</style></head>
+</style><style>.coin-icon{display:inline-block;vertical-align:-0.2em;width:1.15em;height:1.15em;flex-shrink:0}.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#20313a}</style>
+</head>
 
 <body>
 <div class="app">
@@ -261,6 +262,9 @@ function trip(){
    2. 화면 렌더링
 ========================================= */
 
+function tripHeader(t){
+ return [t?.name||'MY TRAVEL MANAGER',t?.country].filter(Boolean).join(' · ');
+}
 function render(){
  clearRouteMap();
   const root=document.getElementById('app');
@@ -268,7 +272,7 @@ function render(){
   const sub=document.getElementById('headerSub');
 
   if(readOnly){
-    title.textContent=sharedTrip?.name||'MY TRAVEL MANAGER';
+    title.textContent=tripHeader(sharedTrip);
     sub.textContent=period(sharedTrip);
     root.innerHTML=shareView();
  if(sharedTab==="map")drawRoute(-1);
@@ -291,7 +295,7 @@ function render(){
 
   const t=trip();
 
-  title.textContent=t?.name||'MY TRAVEL MANAGER';
+  title.textContent=tripHeader(t);
   sub.textContent=period(t);
 
   root.innerHTML=tripView();
@@ -465,8 +469,10 @@ function tripView(){
 
         <div class="field">
           <label>여행 인원</label>
-          <input value="${esc(t.people)}"
-            onchange="setv('people',this.value)">
+          <select aria-label="여행 인원" onchange="setv('people',this.value)">
+            ${!Array.from({length:10},(_,i)=>String(i+1)).includes(String(t.people))?'<option value="" selected disabled>인원 선택'+(t.people?' (기존: '+esc(t.people)+')':'')+'</option>':''}
+            ${Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'"'+(String(t.people)===String(i+1)?' selected':'')+'>'+(i+1)+'명</option>').join('')}
+          </select>
         </div>
 
         <div class="field">
@@ -526,7 +532,7 @@ function tripView(){
       onclick="selectMenu('packing')"><span aria-hidden="true">🎒</span>준비물</button>
 
     <button class="${detailMenu==='expenses'?'active':''}"
-      onclick="selectMenu('expenses')"><span aria-hidden="true">🪙</span>경비</button>
+      onclick="selectMenu('expenses')"><span aria-hidden="true"><svg class="coin-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FFD84D" stroke="#3B2314" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#B87822" stroke-width="1.5"/><path d="M7 8l2 8 3-6 3 6 2-8M6 11h12" fill="none" stroke="#3B2314" stroke-width="1.5" stroke-linejoin="round"/></svg></span>경비</button>
   </nav>
 
   <section id="menuContent" data-menu="${detailMenu}">
@@ -562,8 +568,8 @@ function setv(k,v){
   draft[k]=v;
   dirty=true;
 
-  if(k==='name'){
-    document.getElementById('headerTitle').textContent=v||'MY TRAVEL MANAGER';
+  if(k==='name'||k==='country'){
+    document.getElementById('headerTitle').textContent=tripHeader(draft);
   }
 
   if(k==='start'||k==='end'){
@@ -1005,7 +1011,7 @@ function section(t){
     return `
     <section class="panel">
       <div class="row between">
-        <h2>🪙 동전 주머니</h2>
+        <h2><svg class="coin-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#FFD84D" stroke="#3B2314" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#B87822" stroke-width="1.5"/><path d="M7 8l2 8 3-6 3 6 2-8M6 11h12" fill="none" stroke="#3B2314" stroke-width="1.5" stroke-linejoin="round"/></svg> 동전 주머니</h2>
         <button onclick="addExpense()">＋ 지출 추가</button>
       </div>
 
