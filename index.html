@@ -175,6 +175,44 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 ========================================= */
 
 const KEY='myTravelManager_v1';
+const GOOGLE_OPTIONAL='mtm-google-optional-v1';
+const GOOGLE_PENDING=GOOGLE_OPTIONAL+'-pending';
+const GOOGLE_SERVICES={
+  gmail:{label:'Gmail',scope:'https://www.googleapis.com/auth/gmail.readonly'},
+  calendar:{label:'Google 캘린더',scope:'https://www.googleapis.com/auth/calendar.events.readonly'}
+};
+let calendarAccess=null;
+let googleNotices={};
+
+function readOptionalGoogle(){
+  try{
+    const pending=JSON.parse(sessionStorage.getItem(GOOGLE_PENDING)||'null');
+    if(!pending||!Object.hasOwn(GOOGLE_SERVICES,pending.kind)||
+      typeof pending.owner!=='string'||typeof pending.expires!=='number'||
+      pending.expires<Date.now())return null;
+    return pending;
+  }catch{return null;}
+}
+
+function clearOptionalGoogle(){
+  for(const suffix of ['','-user','-code-verifier','-pending']){
+    try{sessionStorage.removeItem(GOOGLE_OPTIONAL+suffix);}catch{}
+  }
+}
+
+function optionalGoogleClient(){
+  const cfg=window.MTM_CONFIG;
+  return window.supabase.createClient(cfg.url,cfg.publishableKey,{
+    auth:{
+      flowType:'pkce',
+      storage:sessionStorage,
+      storageKey:GOOGLE_OPTIONAL,
+      persistSession:true,
+      autoRefreshToken:false,
+      detectSessionInUrl:false
+    }
+  });
+}
 
 let db=loadLocal();
 let client=null;
@@ -215,7 +253,7 @@ function init(){
         auth:{
           persistSession:true,
           autoRefreshToken:true,
-          detectSessionInUrl:true
+          detectSessionInUrl:!readOptionalGoogle()
         }
       }
     );
@@ -1122,7 +1160,7 @@ function openSettings(){
 
 function selectSettings(key){settingsMenu=key;render();if(key==='shares'&&session)loadShareManagement();}
 function settings(){
- const titles={"account":"계정 및 클라우드","gmail":"Gmail 예약 메일 연동","shares":"공유 링크 관리","backup":"백업 및 복원"};
+ const titles={"account":"계정 및 클라우드","gmail":"Gmail 예약 메일 연동","calendar":"Google 캘린더 연동","shares":"공유 링크 관리","backup":"백업 및 복원"};
  if(!settingsMenu)return `<section class="panel"><div class="row between"><h2>설정</h2><button class="secondary" onclick="goHome()">닫기</button></div>${Object.entries(titles).map(([k,v])=>`<button class="secondary settings-link" onclick="selectSettings('${k}')"><span>${v}</span><span>›</span></button>`).join('')}</section>`;
  let body='';
  if(settingsMenu==='account')body=`
@@ -1134,24 +1172,22 @@ function settings(){
 
     <div class="row">
       <button onclick="googleLogin()">Google 로그인</button>
-      <button class="secondary" onclick="emailLogin()">이메일 로그인</button>
       <button class="secondary" onclick="logout()">로그아웃</button>
     </div>
 
     <div class="notice" style="margin-top:12px">
-      같은 계정으로 로그인하면 여러 기기에서 여행 정보를 확인할 수 있습니다.
+      같은 계정으로 로그인하면 여러 기기에서 여행 정보를 확인할 수 있습니다. 로그인만 할 때는 Gmail·캘린더 권한을 요청하지 않습니다.
       여행 정보는 저장 버튼을 눌렀을 때만 저장됩니다.
     </div>
 
 `;
  if(settingsMenu==='gmail')body=`
-    <p class="muted">Google 로그인 후 아래 버튼을 누르면 Gmail 연동용 인증 정보가 서버에서 암호화되어 저장됩니다.</p>
+    <p class="muted">예약 메일을 검색할 때만 사용하세요. Gmail 읽기 권한은 예약 메일에만 한정되지 않으며, 메일을 보내거나 수정하지는 않습니다.</p>
     <div class="row">
-      <button onclick="connectGoogleMail()">Gmail 연동 저장</button>
+      <button onclick="connectOptionalGoogle('gmail')">Gmail 읽기 연결</button>
+      <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google에서 권한 관리</a>
     </div>
-    <div id="gmailConnectionStatus" class="status">
-      Gmail 연동 설정 전입니다.
-    </div>
+    <div class="status" role="status">${esc(googleNotices.gmail||'기존 연결이 있으면 예약 메일 검색을 바로 사용할 수 있습니다.')}</div>
 
     <div class="field">
       <label>검색어 (선택)</label>
@@ -1164,6 +1200,15 @@ function settings(){
     <div id="gmailSearchResults"></div>
 
 `;
+ if(settingsMenu==='calendar')body=`
+    <p class="muted">이 탭에서 기본 캘린더의 다가오는 일정을 읽기만 합니다. 일정은 수정하거나 저장하지 않으며, 페이지를 새로 열면 다시 연결해야 합니다.</p>
+    <div class="row">
+      <button onclick="connectOptionalGoogle('calendar')">캘린더 읽기 연결</button>
+      ${calendarAccess?.owner===session?.user?.id&&calendarAccess?'<button class="secondary" onclick="loadGoogleCalendar()">일정 불러오기</button><button class="secondary" onclick="clearCalendarAccess()">이 탭에서 종료</button>':''}
+    </div>
+    <div id="calendarStatus" class="status" role="status">${esc(googleNotices.calendar||'필요할 때만 연결하세요.')}</div>
+    <div id="calendarEvents"></div>
+ `;
  if(settingsMenu==='shares')body=`
     <p class="muted">내가 만든 여행 공유 링크를 확인하고 복사하거나 해제할 수 있습니다.</p>
     <div id="shareManagement">
@@ -1189,66 +1234,138 @@ function settings(){
    16. Supabase 로그인 및 클라우드 저장
 ========================================= */
 
-async function googleLogin(){
-  if(!client){
-    alert('config.js 설정을 확인하세요.');
-    return;
-  }
+function googleReturnUrl(){return location.origin+location.pathname;}
 
+async function googleLogin(){
+  if(!client){alert('config.js 설정을 확인하세요.');return;}
+  clearOptionalGoogle();
   const {error}=await client.auth.signInWithOAuth({
     provider:'google',
-    options:{
-      redirectTo:location.origin+location.pathname,
-      scopes:[
-        'https://www.googleapis.com/auth/gmail.readonly',
-        'https://www.googleapis.com/auth/calendar.events'
-      ].join(' '),
-      queryParams:{
-        access_type:'offline',
-        prompt:'consent'
-      }
-    }
+    options:{redirectTo:googleReturnUrl(),queryParams:{include_granted_scopes:'false'}}
   });
-
-  if(error)alert(error.message);
+  if(error)alert('Google 로그인 화면을 열지 못했습니다. 다시 시도해주세요.');
 }
 
-async function connectGoogleMail(){
-  if(!client){
-    alert('Supabase 연결 설정을 확인하세요.');
-    return;
+async function connectOptionalGoogle(kind){
+  if(!client||!session?.user){alert('먼저 계정 및 클라우드에서 Google로 로그인해주세요.');return;}
+  if(!Object.hasOwn(GOOGLE_SERVICES,kind))return;
+  clearOptionalGoogle();
+  try{
+    sessionStorage.setItem(GOOGLE_PENDING,JSON.stringify({
+      kind,owner:session.user.id,expires:Date.now()+10*60*1000
+    }));
+    const queryParams={prompt:'consent',include_granted_scopes:'false'};
+    if(session.user.email)queryParams.login_hint=session.user.email;
+    if(kind==='gmail')queryParams.access_type='offline';
+    const {error}=await optionalGoogleClient().auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:googleReturnUrl(),scopes:GOOGLE_SERVICES[kind].scope,queryParams}
+    });
+    if(error)throw error;
+  }catch{
+    clearOptionalGoogle();
+    googleNotices[kind]='연결을 시작하지 못했습니다. 일반 브라우저에서 다시 시도해주세요.';
+    render();
   }
+}
 
-  const {data:{session:s},error:sessionError}=await client.auth.getSession();
+function optionalGoogleResponse(){
+  const pending=readOptionalGoogle();
+  if(!pending)return null;
+  const query=new URLSearchParams(location.search);
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const code=query.get('code');
+  if(!code&&!query.has('error')&&!fragment.has('error')&&!query.has('error_code')&&!fragment.has('error_code'))return null;
+  for(const field of ['code','error','error_code','error_description'])query.delete(field);
+  const rest=query.toString();
+  history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:''));
+  return {pending,code};
+}
 
-  if(sessionError||!s){
-    alert('먼저 Google 로그인을 해주세요.');
-    return;
-  }
-
-  if(!s.provider_refresh_token){
-    alert('Google Refresh Token을 찾을 수 없습니다. 로그아웃한 뒤 Google 로그인 버튼으로 다시 로그인하고, 권한 동의 화면에서 허용해주세요.');
-    return;
-  }
-
-  const status=document.getElementById('gmailConnectionStatus');
-  if(status)status.textContent='Gmail 연동 정보를 안전하게 저장하는 중입니다.';
-
-  const {data,error}=await client.functions.invoke('google-mail-connect',{
-    body:{
-      refresh_token:s.provider_refresh_token
+async function finishOptionalGoogle(response){
+  const {pending,code}=response;
+  const {kind,owner}=pending;
+  page='settings';
+  settingsMenu=kind;
+  const sameAccount=()=>session?.user?.id===owner;
+  try{
+    if(!code){googleNotices[kind]='연결을 취소했거나 Google에서 권한을 승인하지 않았습니다.';return;}
+    if(!sameAccount()){
+      googleNotices[kind]='먼저 기존 MTM 계정으로 로그인한 뒤 다시 연결해주세요.';
+      return;
     }
-  });
-
-  if(error||!data?.success){
-    console.error('Gmail connection save failed:',error?.message||data?.error||'Unknown error');
-    if(status)status.textContent='연동 저장에 실패했습니다. 다시 시도해주세요.';
-    alert('Gmail 연동 저장에 실패했습니다. Edge Function 배포 및 Secrets 설정을 확인해주세요.');
-    return;
+    const {data,error}=await optionalGoogleClient().auth.exchangeCodeForSession(code);
+    if(error)throw error;
+    const approved=data?.session;
+    if(!approved||approved.user?.id!==owner||!sameAccount()){
+      googleNotices[kind]='MTM에 로그인한 것과 같은 Google 계정을 선택해주세요. 기존 로그인은 바뀌지 않았습니다.';
+      return;
+    }
+    if(!approved.provider_token)throw new Error('missing provider token');
+    if(kind==='calendar'){
+      calendarAccess={owner,token:approved.provider_token};
+      googleNotices.calendar='권한을 받았습니다. 일정 불러오기를 누르면 확인할 수 있습니다.';
+      return;
+    }
+    // Consent can be partial; do not save a token unless Gmail actually accepts it.
+    const granted=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile',{
+      headers:{Authorization:'Bearer '+approved.provider_token},cache:'no-store'
+    });
+    if(!granted.ok||!approved.provider_refresh_token||!sameAccount()){
+      googleNotices.gmail='Gmail 읽기 권한을 확인하지 못했습니다. 읽기 권한을 선택해 다시 연결해주세요.';
+      return;
+    }
+    const saved=await client.functions.invoke('google-mail-connect',{
+      body:{refresh_token:approved.provider_refresh_token}
+    });
+    if(saved.error||!saved.data?.success)throw new Error('Gmail connection not saved');
+    googleNotices.gmail='Gmail 연결을 저장했습니다. 아래에서 예약 메일을 검색할 수 있습니다.';
+  }catch{
+    googleNotices[kind]='연결을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.';
+  }finally{
+    clearOptionalGoogle();
+    render();
   }
+}
 
-  if(status)status.textContent='Gmail 인증 정보가 서버에 암호화되어 저장되었습니다.';
-  alert('Gmail 연동 정보 저장이 완료되었습니다.');
+function clearCalendarAccess(){
+  calendarAccess=null;
+  googleNotices.calendar='이 탭에서 연결을 종료했습니다.';
+  render();
+}
+
+async function loadGoogleCalendar(){
+  const access=calendarAccess;
+  if(!access||access.owner!==session?.user?.id)return;
+  const status=document.getElementById('calendarStatus');
+  const results=document.getElementById('calendarEvents');
+  if(!status||!results)return;
+  status.textContent='일정을 불러오는 중입니다.';
+  results.innerHTML='';
+  try{
+    const q=new URLSearchParams({
+      timeMin:new Date().toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'20',
+      fields:'items(summary,start)'
+    });
+    const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?'+q,{
+      headers:{Authorization:'Bearer '+access.token},cache:'no-store'
+    });
+    if(calendarAccess!==access||access.owner!==session?.user?.id)return;
+    if(r.status===401||r.status===403){
+      calendarAccess=null;
+      googleNotices.calendar='읽기 권한이 없거나 만료됐습니다. 캘린더를 다시 연결해주세요.';
+      render();return;
+    }
+    if(!r.ok)throw new Error('Unable to load calendar');
+    const data=await r.json();
+    if(calendarAccess!==access||access.owner!==session?.user?.id)return;
+    const events=data.items||[];
+    status.textContent=events.length?'다가오는 일정 '+events.length+'건':'다가오는 일정이 없습니다.';
+    results.innerHTML=events.map(event=>{
+      const start=event.start?.dateTime?new Date(event.start.dateTime).toLocaleString('ko-KR'):event.start?.date||'';
+      return `<div class="item"><b>${esc(event.summary||'제목 없는 일정')}</b><p class="muted">${esc(start)}</p></div>`;
+    }).join('');
+  }catch{status.textContent='일정을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.';}
 }
 
 async function searchGmailReservations(){
@@ -1285,7 +1402,7 @@ async function searchGmailReservations(){
       const message=data?.error||error?.message||'검색에 실패했습니다.';
       if(status)status.textContent='검색 실패: '+message;
       if(message.includes('NOT_CONNECTED')||data?.code==='NOT_CONNECTED'){
-        alert('먼저 Gmail 연동 저장 버튼을 눌러주세요.');
+        alert('Gmail 읽기 연결 버튼으로 다시 연결해주세요.');
       }
       return;
     }
@@ -1318,29 +1435,10 @@ async function searchGmailReservations(){
   }
 }
 
-async function emailLogin(){
-  if(!client){
-    alert('config.js 설정을 확인하세요.');
-    return;
-  }
-
-  const email=prompt('이메일 주소');
-  const password=prompt('비밀번호');
-
-  if(!email||!password)return;
-
-  const {error}=await client.auth.signInWithPassword({
-    email,password
-  });
-
-  if(error){
-    alert(error.message);
-  }else{
-    await loadCloud();
-  }
-}
-
 async function logout(){
+  clearOptionalGoogle();
+  calendarAccess=null;
+  googleNotices={};
   if(client)await client.auth.signOut();
 
   session=null;
@@ -1727,6 +1825,7 @@ async function restore(e){
    19. 앱 시작
 ========================================= */
 
+const optionalResponse=optionalGoogleResponse();
 init();
 
 (async()=>{
@@ -1738,13 +1837,17 @@ init();
       await loadCloud();
     }
 
-    client.auth.onAuthStateChange(async(event,s)=>{
+    client.auth.onAuthStateChange((event,s)=>{
+      if(calendarAccess&&calendarAccess.owner!==s?.user?.id)calendarAccess=null;
       session=s;
-
       if(event==='SIGNED_IN'){
-        await loadCloud();
+        setTimeout(()=>{if(session?.user?.id===s?.user?.id)loadCloud();},0);
       }
     });
+    if(optionalResponse){
+      await finishOptionalGoogle(optionalResponse);
+      return;
+    }
   }
 
   const token=new URLSearchParams(location.search).get('share');
@@ -1758,3 +1861,4 @@ init();
 </script>
 </body>
 </html>
+
