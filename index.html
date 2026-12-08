@@ -1109,10 +1109,10 @@ async function cloudSave(){
 
 async function chooseShareExpiry(){
   const choice=prompt(
-    '공유 링크 유효기간을 선택하세요.\\n\\n7 = 7일\\n30 = 30일\\n90 = 90일\\n0 = 무제한',
+    '공유 링크 유효기간을 선택하세요.\n\n7 = 7일\n30 = 30일\n90 = 90일\n0 = 무제한',
     '30'
   );
-  if(choice===null)return null;
+  if(choice===null)return false;
   if(!['0','7','30','90'].includes(choice.trim())){
     alert('7, 30, 90 또는 0 중에서 선택하세요.');
     return undefined;
@@ -1124,6 +1124,7 @@ async function chooseShareExpiry(){
 async function createShareRecord(payload){
   if(!session||!client)throw new Error('로그인이 필요합니다.');
   const expiresAt=await chooseShareExpiry();
+  if(expiresAt===false)return null;
   if(expiresAt===undefined)throw new Error('유효기간 선택이 올바르지 않습니다.');
   if(expiresAt===null&&!confirm('이 링크는 해제할 때까지 만료되지 않습니다. 계속할까요?'))return null;
   const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
