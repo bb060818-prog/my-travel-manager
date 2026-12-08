@@ -351,6 +351,7 @@ function newTrip(){
     start:'',
     end:'',
     people:'',
+    companion:'',
     budget:'',
     memo:'',
     bookings:[],
@@ -472,6 +473,14 @@ function tripView(){
           <select aria-label="여행 인원" onchange="setv('people',this.value)">
             ${!Array.from({length:10},(_,i)=>String(i+1)).includes(String(t.people))?'<option value="" selected disabled>인원 선택'+(t.people?' (기존: '+esc(t.people)+')':'')+'</option>':''}
             ${Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'"'+(String(t.people)===String(i+1)?' selected':'')+'>'+(i+1)+'명</option>').join('')}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tripCompanion">여행 동행인</label>
+          <select id="tripCompanion" onchange="setv('companion',this.value)">
+            <option value=""${!t.companion?' selected':''}>선택 안 함</option>
+            ${['배우자','가족','친구','지인','직장 동료','기타'].map(v=>'<option value="'+v+'"'+(t.companion===v?' selected':'')+'>'+v+'</option>').join('')}
           </select>
         </div>
 
