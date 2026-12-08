@@ -1006,85 +1006,21 @@ async function googleLogin(){
   const {error}=await client.auth.signInWithOAuth({
     provider:'google',
     options:{
-      redirectTo:location.origin+location.pathname
+      redirectTo:location.origin+location.pathname,
+      scopes:[
+        'https://www.googleapis.com/auth/gmail.readonly',
+        'https://www.googleapis.com/auth/calendar.events'
+      ].join(' '),
+      queryParams:{
+        access_type:'offline',
+        prompt:'consent'
+      }
     }
   });
 
   if(error)alert(error.message);
 }
 
-async function emailLogin(){
-  if(!client){
-    alert('config.js 설정을 확인하세요.');
-    return;
-  }
-
-  const email=prompt('이메일 주소');
-  const password=prompt('비밀번호');
-
-  if(!email||!password)return;
-
-  const {error}=await client.auth.signInWithPassword({
-    email,password
-  });
-
-  if(error){
-    alert(error.message);
-  }else{
-    await loadCloud();
-  }
-}
-
-async function logout(){
-  if(client)await client.auth.signOut();
-
-  session=null;
-  alert('로그아웃했습니다.');
-  render();
-}
-
-async function loadCloud(){
-  if(!client)return;
-
-  const {data:{session:s}}=await client.auth.getSession();
-  session=s;
-
-  if(!s)return;
-
-  const {data,error}=await client
-    .from('travel_backups')
-    .select('payload')
-    .eq('user_id',s.user.id)
-    .maybeSingle();
-
-  if(error){
-    alert('클라우드 조회 실패: '+error.message);
-    return;
-  }
-
-  if(data?.payload){
-    db=data.payload;
-    saveLocal();
-  }
-
-  render();
-}
-
-async function cloudSave(){
-  if(!client||!session)return;
-
-  const {error}=await client
-    .from('travel_backups')
-    .upsert({
-      user_id:session.user.id,
-      payload:db,
-      updated_at:new Date().toISOString()
-    },{
-      onConflict:'user_id'
-    });
-
-  if(error)throw error;
-}
 
 /* =========================================
    17. 여행 공유
