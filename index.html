@@ -147,6 +147,7 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 @media(max-width:680px){.app{padding:0 12px 100px}.top h1{font-size:23px}.nav button{font-size:12px}.nav button span{font-size:19px}#menuContent>.panel>.row:first-child{margin:-14px -14px 12px}.row{gap:6px}button{padding:7px 9px}}
 .home-trips .trip-list{gap:8px}.home-trips .compact-trip{padding:7px 9px;box-shadow:0 2px #3B2314}.compact-trip h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}.compact-trip .row{flex-wrap:nowrap}.compact-trip button{flex-shrink:0;padding:3px 8px;font-size:13px}.compact-trip p{margin:3px 0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.compact-trip .pill{font-size:11px;padding:1px 5px}
 @media(max-width:680px){.farm-banner{margin:5px 0 9px}.farm-banner svg{height:42px}.farm-caption{padding:4px 8px;font-size:14px}.top{padding:9px 10px;margin-bottom:9px}.home-trips{padding:9px}.home-trips h2{margin:0;font-size:20px}.home-trips>.row{margin-bottom:8px}.home-trips>.row button{padding:5px 8px;font-size:13px}}
+#overviewMap{height:340px;border:2px solid #8B5E3C;border-radius:4px;z-index:1}.route-tabs,.shared-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px 0 10px}.route-tabs button,.shared-tabs button{white-space:nowrap;flex-shrink:0;font-size:13px}.route-tabs button.active,.shared-tabs button.active{background:#FFD84D}.route-pin span{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;width:28px;height:28px;color:white;font-weight:bold;box-shadow:0 1px 4px #555}.route-day{padding:9px 0;border-bottom:1px solid #8B5E3C}.route-stop{display:flex;align-items:center;gap:8px;text-align:left;background:#fff9ee!important;box-shadow:none;border:0;width:100%;padding:6px}.route-stop>span:first-child{color:white;border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}.route-stop small{display:block;color:#73563e}.shared-tabs{flex-wrap:wrap}.route-overview .route-actions{margin:6px 0}@media(max-width:680px){#overviewMap{height:300px}}
 </style></head>
 
 <body>
@@ -253,6 +254,7 @@ function trip(){
 ========================================= */
 
 function render(){
+ clearRouteMap();
   const root=document.getElementById('app');
   const title=document.getElementById('headerTitle');
   const sub=document.getElementById('headerSub');
@@ -261,6 +263,7 @@ function render(){
     title.textContent=sharedTrip?.name||'MY TRAVEL MANAGER';
     sub.textContent=period(sharedTrip);
     root.innerHTML=shareView();
+ if(sharedTab==="map")drawRoute(-1);
     return;
   }
 
@@ -284,6 +287,7 @@ function render(){
   sub.textContent=period(t);
 
   root.innerHTML=tripView();
+ if(document.getElementById("overviewMap"))drawRoute(-1);
 }
 
 /* =========================================
@@ -724,8 +728,67 @@ function editPlace(i,j){
  const p=trip().days[i].places[j];
  form('장소 수정',[['name','장소명',p.name],['time','시간',p.time],['note','메모',p.note],['coords','지도 좌표 (위도, 경도 · 선택)',p.coords||'']],o=>{trip().days[i].places[j]=o;dirty=true;render();});
 }
+
+let routeMapInstance=null,routeDay=-1,routeMarkers={},sharedTab='map';
+const routeColors=['#e8574a','#e69b21','#3478c8','#24864b','#8e55ba','#008b95','#b34e79'];
+function routeColor(i){return routeColors[i%routeColors.length];}
+function safeMapLink(v){try{const u=new URL(v);return u.protocol==='https:'&&((['maps.google.com','maps.app.goo.gl','goo.gl'].includes(u.hostname))||(u.hostname==='www.google.com'&&u.pathname.startsWith('/maps')))?u.href:'';}catch{return '';}}
+function routeExternal(t,d){const link=safeMapLink(d.mapLink);if(link)return '<a target="_blank" rel="noopener noreferrer" href="'+esc(link)+'">Google 지도 열기</a>';const ps=(d.places||[]).filter(p=>p.name);if(!ps.length)return '';const q=p=>encodeURIComponent(placeCoords(p)?.join(',')||[p.name,t.cities,t.country].filter(Boolean).join(' '));const url=ps.length===1?'https://www.google.com/maps/search/?api=1&query='+q(ps[0]):'https://www.google.com/maps/dir/?api=1&origin='+q(ps[0])+'&destination='+q(ps[ps.length-1])+(ps.length>2?'&waypoints='+ps.slice(1,-1).map(q).join('%7C'):'');return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Google 지도에서 경로 보기</a>';}
+function routeOverview(t){
+ const days=t.days||[];
+ return '<section class="panel route-overview"><div class="row between"><h2>🗺 여행 동선</h2>'+(!readOnly?'<button class="secondary" onclick="importRoute()">＋ 지도 연동</button>':'')+'</div><div class="route-tabs"><button data-route="-1" onclick="drawRoute(-1)">전체</button>'+days.map((d,i)=>'<button data-route="'+i+'" style="border-bottom:4px solid '+routeColor(i)+'" onclick="drawRoute('+i+')">DAY '+(i+1)+'</button>').join('')+'</div><div id="overviewMap"></div><p id="overviewStatus" class="muted"></p><div id="overviewList"></div></section>';
+}
+function clearRouteMap(){if(routeMapInstance){routeMapInstance.remove();routeMapInstance=null;}routeMarkers={};}
+function drawRoute(day=-1){
+ const t=trip(),el=document.getElementById('overviewMap'),list=document.getElementById('overviewList'),status=document.getElementById('overviewStatus');if(!t||!el)return;
+ clearRouteMap();routeDay=day;const days=t.days||[],selected=days.map((d,i)=>({d,i})).filter(x=>day===-1||x.i===day);
+ document.querySelectorAll('[data-route]').forEach(b=>b.classList.toggle('active',Number(b.dataset.route)===day));
+ list.innerHTML=selected.map(({d,i})=>'<div class="route-day"><b style="color:'+routeColor(i)+'">DAY '+(i+1)+'</b> · '+esc(d.label||'')+' '+esc(d.date||'')+(d.memo?'<p>'+esc(d.memo)+'</p>':'')+(d.places||[]).map((p,j)=>'<button class="route-stop" onclick="focusRoute('+i+','+j+')"><span style="background:'+routeColor(i)+'">'+(j+1)+'</span><span>'+esc(p.time||'')+' '+esc(p.name||'')+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</span></button>').join('')+routeExternal(t,d)+'</div>').join('');
+ const points=[];let missing=0,lines=0;
+ if(!window.L){status.textContent='지도 라이브러리를 불러오지 못했습니다.';return;}
+ const map=routeMapInstance=L.map(el,{scrollWheelZoom:false}).setView([20,0],2);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);
+ selected.forEach(({d,i})=>{
+ const color=routeColor(i);let segment=[];
+ const flush=()=>{if(segment.length>1)L.polyline(segment,{color,weight:4,dashArray:'7 5'}).addTo(map);segment=[];};
+ (d.places||[]).forEach((p,j)=>{const c=placeCoords(p);if(!c){missing++;flush();return;}points.push(c);segment.push(c);const icon=L.divIcon({className:'route-pin',html:'<span style="background:'+color+'">'+(j+1)+'</span>',iconSize:[28,28],iconAnchor:[14,14]});const label=document.createElement('div');label.textContent='DAY '+(i+1)+' · '+(j+1)+'. '+p.name;routeMarkers[i+':'+j]=L.marker(c,{icon}).addTo(map).bindPopup(label);});
+ if(!(d.routeLines||[]).length)flush();
+ (d.routeLines||[]).forEach(line=>{if(!Array.isArray(line))return;const coords=line.filter(c=>Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180);if(coords.length>1){L.polyline(coords,{color,weight:5}).addTo(map);points.push(...coords);lines++;}});
+ });
+ if(points.length)map.fitBounds(points,{padding:[24,24],maxZoom:16});
+ status.textContent=(points.length?'점선: 방문 순서 직선 연결. 실선: 가져온 경로선(실제 도로 여부는 원본에 따름).':'좌표가 있는 장소 또는 KML 경로를 등록하세요.')+(missing?' · 좌표 미등록 '+missing+'곳':'');
+}
+function focusRoute(i,j){const marker=routeMarkers[i+':'+j];if(marker&&routeMapInstance){routeMapInstance.setView(marker.getLatLng(),16);marker.openPopup();document.getElementById('overviewMap').scrollIntoView({block:'nearest'});}else alert('이 장소의 지도 좌표가 아직 없습니다.');}
+function parseRouteKml(raw){
+ const xml=new DOMParser().parseFromString(raw,'application/xml');if(xml.querySelector('parsererror'))throw Error('KML 파일 형식 오류');
+ const nodes=(el,name)=>Array.from(el.getElementsByTagNameNS('*',name));
+ const coords=el=>String(el.textContent||'').trim().split(/\s+/).map(v=>v.split(',').map(Number)).filter(v=>v.length>=2&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90).map(v=>[v[1],v[0]]);
+ const places=[],lines=[];
+ nodes(xml,'Placemark').forEach(p=>{const name=nodes(p,'name')[0]?.textContent||'장소';nodes(p,'Point').forEach(pt=>{const c=nodes(pt,'coordinates')[0];const v=c&&coords(c)[0];if(v)places.push({name,time:'',note:'',coords:v.join(',')});});nodes(p,'LineString').forEach(ls=>{const c=nodes(ls,'coordinates')[0],v=c?coords(c):[];if(v.length>1)lines.push(v);});});
+ if(!places.length&&!lines.length)throw Error('장소 또는 경로선이 없습니다. 네트워크 링크가 아닌 KML 데이터를 내보내세요.');
+ if(places.length>500||lines.reduce((n,l)=>n+l.length,0)>20000)throw Error('파일에 너무 많은 좌표가 있습니다.');
+ return {places,lines};
+}
+function importRoute(){
+ if(readOnly||!trip())return;const t=trip(),days=t.days||[];if(!days.length){alert('먼저 날짜를 추가하세요.');return;}
+ const d=document.createElement('dialog');d.innerHTML='<div class="panel"><h2>지도 연동</h2><div class="field"><label>등록할 날짜</label><select id="routeImportDay">'+days.map((x,i)=>'<option value="'+i+'">DAY '+(i+1)+' · '+esc(x.date||x.label||'')+'</option>').join('')+'</select></div><div class="field"><label>Google 지도 공유 링크 (선택)</label><input id="routeLink" type="url"></div><div class="field"><label>My Maps KML/KMZ 파일 (선택, 최대 2MB)</label><input id="routeFile" type="file" accept=".kml,.kmz"></div><p class="muted">My Maps에서 날짜별 레이어를 내보내세요. 가져온 장소는 기존 일정 뒤에 추가됩니다. 링크만 등록하면 외부 지도 열기만 가능합니다.</p><p id="routeImportStatus" class="muted"></p><div class="row"><button id="routeImportOk">등록</button><button class="secondary" id="routeImportCancel">취소</button></div></div>';
+ document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
+ const get=id=>d.querySelector('#'+id);get('routeImportCancel').onclick=()=>d.close();
+ get('routeImportDay').onchange=()=>{get('routeLink').value=days[Number(get('routeImportDay').value)].mapLink||'';};get('routeImportDay').onchange();
+ get('routeImportOk').onclick=async()=>{const btn=get('routeImportOk');btn.disabled=true;try{const target=days[Number(get('routeImportDay').value)],file=get('routeFile').files[0],rawLink=get('routeLink').value.trim(),link=safeMapLink(rawLink);if(rawLink&&!link)throw Error('Google 지도 HTTPS 공유 링크를 입력하세요.');let result=null;
+ if(file){if(file.size>2*1024*1024)throw Error('2MB 이하 파일을 선택하세요.');let raw;if(/\.kmz$/i.test(file.name)){if(!window.JSZip)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';script.onload=resolve;script.onerror=()=>reject(Error('KMZ 압축 해제 도구 로드 실패'));document.head.append(script);});const zip=await JSZip.loadAsync(file);const entry=Object.values(zip.files).find(e=>!e.dir&&/\.kml$/i.test(e.name));if(!entry)throw Error('KMZ에 KML이 없습니다.');raw=await entry.async('string');}else if(/\.kml$/i.test(file.name))raw=await file.text();else throw Error('KML 또는 KMZ 파일을 선택하세요.');if(raw.length>4000000)throw Error('압축 해제 데이터가 너무 큽니다.');result=parseRouteKml(raw);}
+ if(!d.open||trip()!==t)return;if(result&&!confirm('장소 '+result.places.length+'개, 경로선 '+result.lines.length+'개를 추가할까요?'))return;
+ target.mapLink=link;if(result){target.places=[...(target.places||[]),...result.places];target.routeLines=[...(target.routeLines||[]),...result.lines];}dirty=true;d.close();render();
+ }catch(e){get('routeImportStatus').textContent=e.message;}finally{btn.disabled=false;}};
+}
+function selectSharedTab(tab){sharedTab=tab;render();}
+function sharedMenu(t){const tabs=[['map','전체 지도'],['itinerary','일정'],['bookings','예약'],['checks','출국점검'],['packing','준비물'],['expenses','경비']];return '<div class="shared-tabs">'+tabs.map(([k,v])=>'<button class="'+(sharedTab===k?'active':'secondary')+'" onclick="selectSharedTab(\''+k+'\')">'+v+'</button>').join('')+'</div>';}
+async function refreshShare(token){
+ if(!session)return;const {data,error}=await client.from('public_trip_shares').select('payload').eq('token',token).eq('owner_id',session.user.id).maybeSingle();if(error||!data){alert('공유 정보 조회 실패');return;}const t=db.trips.find(x=>x.id===data.payload?.id);if(!t){alert('저장된 원본 여행을 찾을 수 없습니다.');return;}if(!confirm('현재 저장된 여행 내용으로 기존 공유 링크를 갱신할까요?'))return;const r=await client.from('public_trip_shares').update({payload:t,updated_at:new Date().toISOString()}).eq('token',token).eq('owner_id',session.user.id).is('revoked_at',null);if(r.error){alert(r.error.message);return;}alert('공유 내용을 갱신했습니다.');loadShareManagement();
+}
 function dayMap(t,d,i){
  const places=(d.places||[]).filter(p=>p.name);
+ const custom=safeMapLink(d.mapLink);if(custom)return `<div class="route-actions"><a href="${esc(custom)}" target="_blank" rel="noopener noreferrer">등록된 Google 지도 열기</a></div>`;
  if(!places.length)return `<div class="route-actions"><button class="secondary" onclick="showDayMap(${i})">지도 보기</button></div><div id="dayMap${i}" class="route-map hidden"></div><p id="dayMapStatus${i}" class="muted">방문 장소를 추가하면 Google 지도 경로도 표시됩니다.</p>`;
  const q=p=>{const c=placeCoords(p);return c?c.join(','):[p.name,t.cities,t.country].filter(Boolean).join(' ');};
  const url=places.length===1?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q(places[0])):'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(q(places[0]))+'&destination='+encodeURIComponent(q(places[places.length-1]))+(places.length>2?'&waypoints='+encodeURIComponent(places.slice(1,-1).map(q).join('|')):'');
@@ -869,7 +932,7 @@ function section(t){
   }
 
   if(detailMenu==='itinerary'){
-    return `
+    return `${routeOverview(t)}
     <section class="panel">
       <div class="row between">
         <h2>🗺 여행 일정</h2>
@@ -1354,7 +1417,7 @@ async function loadShareManagement(){
       <p class="muted">생성·갱신: ${shareDate(row.updated_at)}</p>
       <p class="muted">만료: ${shareDate(row.expires_at)}</p>
       <div class="row">
-        ${!revoked&&!expired?`<button class="secondary" onclick="copyShareLink('${row.token}')">링크 복사</button><button class="danger" onclick="revokeShare('${row.token}')">공유 해제</button>`:''}
+        ${!revoked&&!expired?`<button class="secondary" onclick="copyShareLink('${row.token}')">링크 복사</button><button class="secondary" onclick="refreshShare('${row.token}')">내용 갱신</button><button class="danger" onclick="revokeShare('${row.token}')">공유 해제</button>`:''}
         <button class="secondary" onclick="reissueShare('${row.token}')">새 링크 발급</button>
       </div></div>`;
   }).join('');
@@ -1419,6 +1482,13 @@ async function loadShare(token){
 }
 
 function shareView(){
+ const t=sharedTrip;
+ if(sharedTab==='map')return sharedMenu(t)+routeOverview(t);
+ const html=shareViewAll(),doc=new DOMParser().parseFromString(html,'text/html'),sections=doc.querySelectorAll('section');
+ const index={bookings:1,itinerary:2,checks:3,packing:4,expenses:5}[sharedTab];
+ return sharedMenu(t)+(sections[index]?.outerHTML||'');
+}
+function shareViewAll(){
   const t=sharedTrip;
 
   return `
