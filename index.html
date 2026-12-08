@@ -149,15 +149,15 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 @media(max-width:680px){.farm-banner{margin:5px 0 9px}.farm-banner svg{height:42px}.farm-caption{padding:4px 8px;font-size:14px}.top{padding:9px 10px;margin-bottom:9px}.home-trips{padding:9px}.home-trips h2{margin:0;font-size:20px}.home-trips>.row{margin-bottom:8px}.home-trips>.row button{padding:5px 8px;font-size:13px}}
 #overviewMap{height:340px;border:2px solid #8B5E3C;border-radius:4px;z-index:1}.route-tabs,.shared-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px 0 10px}.route-tabs button,.shared-tabs button{white-space:nowrap;flex-shrink:0;font-size:13px}.route-tabs button.active,.shared-tabs button.active{background:#FFD84D}.route-pin span{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;width:28px;height:28px;color:white;font-weight:bold;box-shadow:0 1px 4px #555}.route-day{padding:9px 0;border-bottom:1px solid #8B5E3C}.route-stop{display:flex;align-items:center;gap:8px;text-align:left;background:#fff9ee!important;box-shadow:none;border:0;width:100%;padding:6px}.route-stop>span:first-child{color:white;border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}.route-stop small{display:block;color:#73563e}.shared-tabs{flex-wrap:wrap}.route-overview .route-actions{margin:6px 0}@media(max-width:680px){#overviewMap{height:300px}}
 </style><style>.coin-icon{display:inline-block;vertical-align:-0.2em;width:1.15em;height:1.15em;flex-shrink:0}.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#20313a}</style>
-</head>
+<style>.brand-line{display:flex;align-items:center;gap:8px}.brand-line svg{flex-shrink:0}.attachment-list{display:grid;gap:5px;margin:8px 0}.attachment-list button{overflow-wrap:anywhere;text-align:left;max-width:100%}</style></head>
 
 <body>
 <div class="app">
 
 <header class="top">
   <div>
-    <h1 id="headerTitle">MY TRAVEL MANAGER</h1>
-    <div class="sub" id="headerSub">나의 여행 목록</div>
+    <div class="brand-line"><svg id="brandMushroom" viewBox="0 0 16 16" width="36" height="36" shape-rendering="crispEdges" aria-hidden="true"><path fill="#3B2314" d="M5 1h6v1h2v2h2v6h-4v4H5v-4H1V4h2V2h2z"/><path fill="#E8574A" d="M5 2h6v1h2v2h1v4H2V5h1V3h2z"/><path fill="#FFF4D6" d="M5 3h2v2H5zM10 4h2v2h-2zM3 7h2v2H3zM8 7h2v2H8zM6 10h4v3H6z"/><path fill="#3B2314" d="M6 11h1v1H6zM9 11h1v1H9z"/></svg><h1 id="headerTitle">MY TRAVEL MANAGER</h1></div>
+    <div class="sub" id="headerSub">파워J의 퀘스트 목록</div>
   </div>
   <button class="secondary" onclick="openSettings()">⚙ 설정</button>
 </header>
@@ -270,6 +270,7 @@ function render(){
   const root=document.getElementById('app');
   const title=document.getElementById('headerTitle');
   const sub=document.getElementById('headerSub');
+ document.getElementById('brandMushroom').style.display=(!readOnly&&page==='home')?'block':'none';
 
   if(readOnly){
     title.textContent=tripHeader(sharedTrip);
@@ -281,7 +282,7 @@ function render(){
 
   if(page==='home'){
     title.textContent='MY TRAVEL MANAGER';
-    sub.textContent='나의 여행 목록';
+    sub.textContent='파워J의 퀘스트 목록';
     root.innerHTML=home();
     return;
   }
@@ -702,10 +703,18 @@ async function deleteTrip(){
    9. 예약 관리
 ========================================= */
 
+function privateSharePayload(t){const p=JSON.parse(JSON.stringify(t));for(const b of p.bookings||[])delete b.attachments;return p;}
+function downloadBookingFile(i,j){
+ if(readOnly)return;
+ const a=trip()?.bookings?.[i]?.attachments?.[j];
+ if(!a||!/^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(a.data))return;
+ const [head,body]=a.data.split(',');const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:head.slice(5,-7)}));const link=document.createElement('a');link.href=url;link.download=a.name||'attachment';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 function bookingDialog(i=null){
  if(readOnly||!trip())return;
  const t=trip(),b=i===null?{}:t.bookings[i],d=document.createElement('dialog');
  const types=['교통','항공','숙소','투어','티켓','액티비티','기타'],statuses=['예약 필요','예약 중','예약 완료','예약 보류'];
+ let attachments=Array.isArray(b.attachments)?[...b.attachments]:[];
  const type=types.includes(b.type)?b.type:b.type==='렌터카'?'교통':'기타';
  const status=statuses.includes(b.status)?b.status:b.status?'예약 보류':'예약 필요';
  const opts=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
@@ -722,15 +731,19 @@ function bookingDialog(i=null){
  field('bkStatus','상태',select('bkStatus',statuses,status))+
  field('bkAmount','금액(원)',input('bkAmount',comma(b.amount),'inputmode="numeric" placeholder="0"'))+
  field('bkMemo','메모','<textarea id="bkMemo" rows="3">'+esc(b.memo??b.code??'')+'</textarea>')+
+ field('bkFiles','첨부 파일 (사진·PDF)','<input id="bkFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"><p class="muted">전체 여행 합계 1MB 이내 · 공유 링크에는 첨부하지 않습니다.</p><div id="bkFileList" class="attachment-list"></div>')+
  '<div class="row"><button type="button" class="secondary" id="bkCancel">취소</button><button type="submit">확인</button></div></form>';
  document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
  const get=id=>d.querySelector('#'+id),amount=get('bkAmount'),start=get('bkDate'),end=get('bkEnd');
  amount.addEventListener('input',()=>{const pos=amount.selectionStart,after=digits(amount.value.slice(pos)).length;amount.value=comma(amount.value);let p=amount.value.length;for(let n=0;p>0&&n<after;p--)if(/\d/.test(amount.value[p-1]))n++;amount.setSelectionRange(p,p);});
  const validate=()=>{end.min=start.value;end.setCustomValidity(start.value&&end.value&&end.value<start.value?'종료일은 이용일 이후여야 합니다.':'');};
  start.addEventListener('input',validate);end.addEventListener('input',validate);validate();
+ const files=get('bkFiles'),fileList=get('bkFileList'),submit=d.querySelector('button[type="submit"]');
+ const showFiles=()=>{fileList.replaceChildren();attachments.forEach((a,j)=>{const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=a.name;const btn=document.createElement('button');btn.type='button';btn.className='danger';btn.textContent='제거';btn.onclick=()=>{attachments.splice(j,1);showFiles();};row.append(label,btn);fileList.append(row);});};showFiles();
+ files.onchange=async()=>{submit.disabled=true;files.disabled=true;try{const other=db.trips.filter(x=>x.id!==t.id).concat([t]).flatMap(x=>x.bookings||[]).filter(x=>x!==b).flatMap(x=>x.attachments||[]).reduce((n,a)=>n+(Number(a.size)||0),0);let total=other+attachments.reduce((n,a)=>n+(Number(a.size)||0),0);for(const file of files.files){if(!['image/jpeg','image/png','image/webp','image/gif','application/pdf'].includes(file.type)){alert('지원하지 않는 파일: '+file.name);continue;}if(total+file.size>1048576){alert('전체 첨부 파일 용량은 1MB 이내입니다. 사진을 압축하거나 기존 파일을 제거해주세요.');continue;}const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});attachments.push({name:file.name,size:file.size,data});total+=file.size;}showFiles();}catch(e){alert('파일 읽기에 실패했습니다.');}finally{files.value='';files.disabled=false;submit.disabled=false;}};
  get('bkCancel').onclick=()=>d.close();
  d.querySelector('form').onsubmit=e=>{e.preventDefault();if(readOnly||trip()!==t)return;validate();if(!e.currentTarget.reportValidity())return;
- const o={...b,type:get('bkType').value,name:get('bkName').value.trim(),date:start.value,endDate:end.value,status:get('bkStatus').value,amount:digits(amount.value),memo:get('bkMemo').value};delete o.code;
+ const o={...b,type:get('bkType').value,name:get('bkName').value.trim(),date:start.value,endDate:end.value,status:get('bkStatus').value,amount:digits(amount.value),memo:get('bkMemo').value,attachments};delete o.code;
  if(!o.name){get('bkName').focus();return;}if(i===null)t.bookings.push(o);else t.bookings[i]=o;dirty=true;d.close();render();};
 }
 function addBooking(){bookingDialog();}
@@ -807,7 +820,7 @@ function importRoute(){
 function selectSharedTab(tab){sharedTab=tab;render();}
 function sharedMenu(t){const tabs=[['map','전체 지도'],['itinerary','일정'],['bookings','예약'],['checks','출국점검'],['packing','준비물'],['expenses','경비']];return '<div class="shared-tabs">'+tabs.map(([k,v])=>'<button class="'+(sharedTab===k?'active':'secondary')+'" onclick="selectSharedTab(\''+k+'\')">'+v+'</button>').join('')+'</div>';}
 async function refreshShare(token){
- if(!session)return;const {data,error}=await client.from('public_trip_shares').select('payload').eq('token',token).eq('owner_id',session.user.id).maybeSingle();if(error||!data){alert('공유 정보 조회 실패');return;}const t=db.trips.find(x=>x.id===data.payload?.id);if(!t){alert('저장된 원본 여행을 찾을 수 없습니다.');return;}if(!confirm('현재 저장된 여행 내용으로 기존 공유 링크를 갱신할까요?'))return;const r=await client.from('public_trip_shares').update({payload:t,updated_at:new Date().toISOString()}).eq('token',token).eq('owner_id',session.user.id).is('revoked_at',null);if(r.error){alert(r.error.message);return;}alert('공유 내용을 갱신했습니다.');loadShareManagement();
+ if(!session)return;const {data,error}=await client.from('public_trip_shares').select('payload').eq('token',token).eq('owner_id',session.user.id).maybeSingle();if(error||!data){alert('공유 정보 조회 실패');return;}const t=db.trips.find(x=>x.id===data.payload?.id);if(!t){alert('저장된 원본 여행을 찾을 수 없습니다.');return;}if(!confirm('현재 저장된 여행 내용으로 기존 공유 링크를 갱신할까요?'))return;const r=await client.from('public_trip_shares').update({payload:privateSharePayload(t),updated_at:new Date().toISOString()}).eq('token',token).eq('owner_id',session.user.id).is('revoked_at',null);if(r.error){alert(r.error.message);return;}alert('공유 내용을 갱신했습니다.');loadShareManagement();
 }
 function dayMap(t,d,i){
  const places=(d.places||[]).filter(p=>p.name);
@@ -956,6 +969,7 @@ function section(t){
             ${esc(b.date)}${b.endDate?' ~ '+esc(b.endDate):''} · ${esc(b.status)} ·
             ${won(b.amount)}${(b.memo??b.code)?' · 메모 '+esc(b.memo??b.code):''}
           </p>
+          <div class="attachment-list">${(b.attachments||[]).map((a,j)=>'<button class="secondary" onclick="downloadBookingFile('+i+','+j+')">📎 '+esc(a.name)+' 다운로드</button>').join('')}</div>
           <button class="secondary" onclick="editBooking(${i})">수정</button>
           <button class="danger" onclick="removeItem('bookings',${i})">삭제</button>
         </div>
@@ -1403,7 +1417,7 @@ async function createShareRecord(payload){
   if(expiresAt===null&&!confirm('이 링크는 해제할 때까지 만료되지 않습니다. 계속할까요?'))return null;
   const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
   const {error}=await client.from('public_trip_shares').insert({
-    token,owner_id:session.user.id,payload:JSON.parse(JSON.stringify(payload)),
+    token,owner_id:session.user.id,payload:privateSharePayload(payload),
     updated_at:new Date().toISOString(),expires_at:expiresAt
   });
   if(error)throw error;
