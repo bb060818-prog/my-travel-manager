@@ -1149,10 +1149,9 @@ async function loadShare(token){
   }
 
   const {data,error}=await client
-    .from('public_trip_shares')
-    .select('payload')
-    .eq('token',token)
-    .maybeSingle();
+    .rpc('read_shared_trip_by_token_v1',{
+      p_token:token
+    });
 
   if(error||!data){
     document.getElementById('app').innerHTML=`
@@ -1163,7 +1162,7 @@ async function loadShare(token){
     return;
   }
 
-  sharedTrip=data.payload;
+  sharedTrip=data;
   readOnly=true;
   render();
 }
