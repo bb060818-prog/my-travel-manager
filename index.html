@@ -145,6 +145,8 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 .progress-track{height:16px;background:#F2D5B6;border:2px solid #3B2314;margin:8px 0 14px}.progress-track i{display:block;height:100%;background:#7BC96F}
 .budget-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.budget-grid div{border:2px solid #3B2314;background:#fff9ee;padding:8px;overflow-wrap:anywhere}.budget-grid b{display:block;font-size:14px}
 @media(max-width:680px){.app{padding:0 12px 100px}.top h1{font-size:23px}.nav button{font-size:12px}.nav button span{font-size:19px}#menuContent>.panel>.row:first-child{margin:-14px -14px 12px}.row{gap:6px}button{padding:7px 9px}}
+.home-trips .trip-list{gap:8px}.home-trips .compact-trip{padding:7px 9px;box-shadow:0 2px #3B2314}.compact-trip h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}.compact-trip .row{flex-wrap:nowrap}.compact-trip button{flex-shrink:0;padding:3px 8px;font-size:13px}.compact-trip p{margin:3px 0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.compact-trip .pill{font-size:11px;padding:1px 5px}
+@media(max-width:680px){.farm-banner{margin:5px 0 9px}.farm-banner svg{height:42px}.farm-caption{padding:4px 8px;font-size:14px}.top{padding:9px 10px;margin-bottom:9px}.home-trips{padding:9px}.home-trips h2{margin:0;font-size:20px}.home-trips>.row{margin-bottom:8px}.home-trips>.row button{padding:5px 8px;font-size:13px}}
 </style></head>
 
 <body>
@@ -295,7 +297,7 @@ function home(){
 
   return `
   <div class="farm-banner"><svg viewBox="0 0 320 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges"><rect width="320" height="110" fill="#8FD3F4"/><path d="M15 20h40v8h16v12H7V28h8zM230 12h38v8h16v12h-66V20h12z" fill="#fff9ee"/><rect y="70" width="320" height="40" fill="#7BC96F"/><path d="M0 88h320v22H0z" fill="#8B5E3C"/><path d="M0 88h320v6H0z" fill="#C98A55"/><path d="M32 53h48v35H32z" fill="#FFF4D6" stroke="#3B2314" stroke-width="3"/><path d="M18 54V43h9V32h13V24h32v8h13v11h9v11z" fill="#E8574A" stroke="#3B2314" stroke-width="3"/><path d="M48 67h15v21H48z" fill="#8B5E3C"/><path d="M35 36h10v8H35zM67 33h10v8H67z" fill="#FFF4D6"/><path d="M120 88V69h-8V58h10v9h8V53h10v17h-10v18zM177 88V69h-8V58h10v9h8V53h10v17h-10v18zM234 88V69h-8V58h10v9h8V53h10v17h-10v18z" fill="#206D1F"/><path d="M123 48h12v10h-12zM180 48h12v10h-12zM237 48h12v10h-12z" fill="#FFD84D"/></svg><div class="farm-caption">🌱 나의 여행 밭 · 새로운 여행을 심어보세요!</div></div>
-  <section class="panel">
+  <section class="panel home-trips">
     <div class="row between">
       <h2>내 여행 밭</h2>
       <button onclick="newTrip()">＋ 새 여행 심기</button>
@@ -304,32 +306,10 @@ function home(){
     ${list.length?`
       <div class="trip-list">
         ${list.map(t=>`
-          <article class="trip-card" onclick="openTrip('${t.id}')">
-
-            <div class="row between">
-              <span class="pill">${esc(t.country||'여행지 미정')}</span>
-              <span class="muted">${esc(t.cities||'')}</span>
-            </div>
-
-            <h3 style="margin-top:12px">
-              ${esc(t.name||'이름 없는 여행')}
-            </h3>
-
-            <p>${period(t)}</p>
-
-            <p>
-              예약 ${t.bookings?.length||0}건 ·
-              일정 ${t.days?.length||0}일 ·
-              지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}
-            </p>
-
-            <div class="row" style="justify-content:flex-end">
-              <button class="secondary"
-                onclick="event.stopPropagation();editTrip('${t.id}')">
-                ✎ 수정
-              </button>
-            </div>
-
+          <article class="trip-card compact-trip" onclick="openTrip('${t.id}')">
+            <div class="row between"><h3>${esc(t.name||'이름 없는 여행')}</h3><button class="secondary" onclick="event.stopPropagation();editTrip('${t.id}')">✎ 수정</button></div>
+            <p><span class="pill">${esc(t.country||'여행지 미정')}</span> ${period(t)}</p>
+            <p>예약 ${t.bookings?.length||0}건 · 일정 ${t.days?.length||0}일 · 지출 ${won((t.expenses||[]).reduce((s,x)=>s+Number(x.amount||0),0))}</p>
           </article>
         `).join('')}
       </div>
@@ -832,33 +812,33 @@ function removeItem(k,i){
    12. 경비 관리
 ========================================= */
 
-function addExpense(){
-  form('지출 추가',[
-    ['date','날짜',''],
-    ['name','항목',''],
-    ['category','분류','식비'],
-    ['amount','금액(원)','']
-  ],o=>{
-    trip().expenses.push(o);
-    dirty=true;
-    render();
-  });
+function expenseDialog(i=null){
+ if(readOnly||!trip())return;
+ const t=trip(),x=i===null?{}:t.expenses[i],d=document.createElement('dialog');
+ const categories=['교통','항공','숙소','투어','티켓','액티비티','식비','간식','카페'],payments=['카드(원화)','카드(외화)','해외여행 카드','현금(원화)','현금(외화)'];
+ const options=(arr,v)=>['<option value="">선택</option>',...arr.map(z=>'<option'+(z===v?' selected':'')+'>'+esc(z)+'</option>')].join('');
+ const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
+ const input=(id,v,attrs='')=>'<input id="'+id+'" value="'+esc(v??'')+'" '+attrs+'>';
+ const select=(id,arr,v)=>'<select id="'+id+'">'+options(arr,v)+'</select>';
+ const digits=v=>String(v??'').replace(/[^0-9]/g,''),comma=v=>digits(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ d.innerHTML='<form class="panel"><h2>'+(i===null?'지출 추가':'지출 수정')+'</h2>'+
+ field('exCategory','분류',select('exCategory',categories,x.category||'식비'))+
+ field('exName','항목',input('exName',x.name,'required'))+
+ field('exDate','날짜',input('exDate',x.date,'type="date"'))+
+ field('exAmount','금액(원)',input('exAmount',comma(x.amount),'inputmode="numeric" placeholder="원화 환산 금액"'))+
+ field('exPayment','결제방식',select('exPayment',payments,x.payment))+
+ field('exMemo','메모','<textarea id="exMemo" rows="3">'+esc(x.memo??'')+'</textarea>')+
+ '<p class="muted">외화 결제도 금액은 원화 환산액으로 입력하세요. 외화 금액은 메모에 기록할 수 있습니다.</p><div class="row"><button type="button" class="secondary" id="exCancel">취소</button><button type="submit">확인</button></div></form>';
+ document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
+ const get=id=>d.querySelector('#'+id),amount=get('exAmount');
+ amount.addEventListener('input',()=>{amount.value=comma(amount.value);});
+ get('exCancel').onclick=()=>d.close();
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();if(readOnly||trip()!==t)return;
+ const o={...x,category:get('exCategory').value||x.category||'',name:get('exName').value.trim(),date:get('exDate').value,amount:digits(amount.value),payment:get('exPayment').value,memo:get('exMemo').value};
+ if(!o.name){get('exName').focus();return;}if(!o.category){get('exCategory').focus();return;}if(i===null)t.expenses.push(o);else t.expenses[i]=o;dirty=true;d.close();render();};
 }
-
-function editExpense(i){
-  const x=trip().expenses[i];
-
-  form('지출 수정',[
-    ['date','날짜',x.date],
-    ['name','항목',x.name],
-    ['category','분류',x.category],
-    ['amount','금액',x.amount]
-  ],o=>{
-    trip().expenses[i]=o;
-    dirty=true;
-    render();
-  });
-}
+function addExpense(){expenseDialog();}
+function editExpense(i){expenseDialog(i);}
 
 /* =========================================
    13. 메뉴별 화면
@@ -953,7 +933,7 @@ function section(t){
       ${(t.expenses||[]).map((x,i)=>`
         <div class="item">
           ${esc(x.date)} · ${esc(x.name)} ·
-          ${esc(x.category)} · <b>${won(x.amount)}</b>
+          ${esc(x.category)} · <b>${won(x.amount)}</b>${x.payment?' · '+esc(x.payment):''}${x.memo?'<p class="muted">메모: '+esc(x.memo)+'</p>':''}
 
           <button class="secondary" onclick="editExpense(${i})">수정</button>
           <button class="danger" onclick="removeItem('expenses',${i})">삭제</button>
@@ -1497,7 +1477,7 @@ function shareView(){
     ${(t.expenses||[]).map(x=>`
       <div class="item">
         ${esc(x.date)} · ${esc(x.name)} ·
-        ${esc(x.category)} · ${won(x.amount)}
+        ${esc(x.category)} · ${won(x.amount)}${x.payment?' · '+esc(x.payment):''}${x.memo?'<p class="muted">메모: '+esc(x.memo)+'</p>':''}
       </div>
     `).join('')||'<p class="muted">지출 내역 없음</p>'}
   </section>`;
