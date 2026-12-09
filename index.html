@@ -5,6 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7BC96F">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/mtm-mushroom-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./icons/mtm-mushroom.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/mtm-mushroom-180.png">
 <title>MY TRAVEL MANAGER</title>
 
 <style>
@@ -229,6 +233,12 @@ dialog.booking-preview{width:min(95vw,700px);max-height:92dvh}
 .booking-pdf-scroll canvas{display:block;max-width:none}
 
 </style>
+<style>
+#headerTitle .settings-home-title{color:inherit;background:none;border:0;box-shadow:none;border-radius:4px;padding:0;font:inherit;letter-spacing:inherit;text-align:left;line-height:inherit}
+#headerTitle .settings-home-title:active{transform:none;box-shadow:none}
+#headerTitle .settings-home-title:hover{text-decoration:underline;text-underline-offset:4px}
+#headerTitle .settings-home-title:focus-visible{outline:2px solid #3B2314;outline-offset:5px}
+</style>
 </head>
 
 <body>
@@ -406,7 +416,13 @@ function render(){
   }
 
   if(page==='settings'){
-    title.textContent='MY TRAVEL MANAGER';
+    const homeTitle=document.createElement('button');
+    homeTitle.type='button';
+    homeTitle.className='settings-home-title';
+    homeTitle.textContent='MY TRAVEL MANAGER';
+    homeTitle.setAttribute('aria-label','MY TRAVEL MANAGER 홈으로 돌아가기');
+    homeTitle.addEventListener('click',goHome);
+    title.replaceChildren(homeTitle);
     sub.textContent='설정';
     root.innerHTML=settings();
     return;

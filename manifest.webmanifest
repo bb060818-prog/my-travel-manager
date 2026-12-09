@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "My Travel Manager",
+  "short_name": "MTM",
+  "lang": "ko",
+  "description": "파워J의 퀘스트 목록",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#7BC96F",
+  "background_color": "#FFF9EE",
+  "icons": [
+    {
+      "src": "./icons/mtm-mushroom-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/mtm-mushroom-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/mtm-mushroom-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
