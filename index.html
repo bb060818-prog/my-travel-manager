@@ -149,7 +149,87 @@ dialog{background:#FFF4D6;border:3px solid #3B2314;border-radius:5px;box-shadow:
 @media(max-width:680px){.farm-banner{margin:5px 0 9px}.farm-banner svg{height:42px}.farm-caption{padding:4px 8px;font-size:14px}.top{padding:9px 10px;margin-bottom:9px}.home-trips{padding:9px}.home-trips h2{margin:0;font-size:20px}.home-trips>.row{margin-bottom:8px}.home-trips>.row button{padding:5px 8px;font-size:13px}}
 #overviewMap{height:340px;border:2px solid #8B5E3C;border-radius:4px;z-index:1}.route-tabs,.shared-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px 0 10px}.route-tabs button,.shared-tabs button{white-space:nowrap;flex-shrink:0;font-size:13px}.route-tabs button.active,.shared-tabs button.active{background:#FFD84D}.route-pin span{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;width:28px;height:28px;color:white;font-weight:bold;box-shadow:0 1px 4px #555}.route-day{padding:9px 0;border-bottom:1px solid #8B5E3C}.route-stop{display:flex;align-items:center;gap:8px;text-align:left;background:#fff9ee!important;box-shadow:none;border:0;width:100%;padding:6px}.route-stop>span:first-child{color:white;border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}.route-stop small{display:block;color:#73563e}.shared-tabs{flex-wrap:wrap}.route-overview .route-actions{margin:6px 0}@media(max-width:680px){#overviewMap{height:300px}}
 </style><style>.coin-icon{display:inline-block;vertical-align:-0.2em;width:1.15em;height:1.15em;flex-shrink:0}.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#20313a}</style>
-<style>.brand-line{display:flex;align-items:center;gap:8px}.brand-line svg{flex-shrink:0}.attachment-list{display:grid;gap:5px;margin:8px 0}.attachment-list button{overflow-wrap:anywhere;text-align:left;max-width:100%}</style></head>
+<style>.brand-line{display:flex;align-items:center;gap:8px}.brand-line svg{flex-shrink:0}.attachment-list{display:grid;gap:5px;margin:8px 0}.attachment-list button{overflow-wrap:anywhere;text-align:left;max-width:100%}</style>
+<style id="booking-refresh">
+#menuContent>.booking-panel{padding:10px;margin:10px 0}
+#menuContent>.booking-panel>.booking-panel-head:first-child{
+  margin:-10px -10px 7px;padding:6px 9px;gap:6px;flex-wrap:nowrap;
+}
+.booking-panel-head h2{font-size:20px;white-space:nowrap}
+.booking-panel-head>button{font-size:14px;padding:3px 8px;white-space:nowrap}
+.booking-groups{display:grid;gap:5px}
+.booking-group{--booking-mark:#f6c75f;min-width:0}
+.booking-group-1{--booking-mark:#a6dcf0}
+.booking-group-2{--booking-mark:#a7d8a2}
+.booking-group-3{--booking-mark:#e8cae8}
+.booking-group-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:6px;padding:2px 6px;margin:0 0 4px;min-height:21px;
+  background:var(--booking-mark);border:1px solid #8b5e3c;border-radius:3px;
+}
+.booking-group-head h3{font-size:14px;line-height:1.1;margin:0}
+.booking-group-count{font-size:10px;line-height:1;white-space:nowrap}
+.booking-group-empty .booking-group-head{margin:0;background:#fff9ee;border-left:3px solid var(--booking-mark)}
+.booking-empty-text{font-size:12px;color:var(--muted);text-align:center;margin:2px 0}
+.booking-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.booking-compact-card{
+  position:relative;display:flex;flex-direction:column;min-width:0;min-height:63px;
+  padding:4px 5px 4px 6px;border:1px solid #8b5e3c;border-radius:4px;background:#fff9ee;
+}
+.booking-card-heading{min-width:0;margin:0;padding-right:26px;font-weight:600}
+.booking-card-heading .booking-card-title{
+  display:block;width:100%;font:700 12px/1.18 'Noto Sans KR',sans-serif;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;
+  padding:3px 0;margin:0;color:#3b2314;background:transparent;border:0;box-shadow:none;border-radius:2px;
+}
+.booking-card-heading .booking-card-title:hover{text-decoration:underline;text-underline-offset:2px}
+.booking-card-heading .booking-card-title:active{transform:none;box-shadow:none}
+.booking-card-delete.danger{
+  position:absolute;top:3px;right:3px;width:23px;height:21px;
+  display:grid;place-items:center;padding:0;border-width:1px;box-shadow:none;
+  font-size:10px;line-height:1;
+}
+.booking-card-meta{
+  line-height:1.2;font-size:10px;color:#73563e;
+  min-width:0;margin:1px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.booking-card-actions{display:flex;align-items:flex-end;justify-content:space-between;min-width:0;gap:3px;margin-top:auto}
+.booking-card-attachment.secondary{
+  flex:none;padding:2px 5px;border-width:1px;box-shadow:none;
+  min-height:21px;font-size:11px;line-height:1;white-space:nowrap;
+}
+.booking-card-price{
+  color:#5e462f;font-size:10px;line-height:1.2;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.booking-compact-card button:focus-visible,.booking-panel-head button:focus-visible{outline:2px solid #206d1f;outline-offset:1px}
+@media(min-width:580px){
+  .booking-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+dialog.booking-dialog{width:min(94vw,490px);max-height:90dvh}
+.booking-dialog .panel{margin:0;padding:15px;background:#fff4d6}
+.booking-dialog-head h2{margin:0}
+.booking-dialog-actions{justify-content:flex-end;margin-top:12px}
+.booking-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.booking-dialog .field{margin:6px 0}
+.booking-form-hint{margin:4px 0 7px}
+.booking-dialog #bkSource{min-height:9em}
+.booking-dialog [hidden], .booking-preview [hidden]{display:none!important}
+dialog.booking-preview{width:min(95vw,700px);max-height:92dvh}
+.booking-preview .panel{margin:0;padding:12px}
+.booking-preview-surface{margin-top:8px;min-width:0}
+.booking-preview-surface img{display:block;width:100%;max-height:68dvh;object-fit:contain;background:#fff}
+.booking-preview-links{gap:16px;margin-top:7px;font-size:13px}
+.booking-preview-links a{color:var(--teal)}
+.booking-preview-status{margin:7px 0}
+.booking-pdf-controls{display:flex;gap:8px;align-items:center;margin:4px 0 7px}
+.booking-pdf-controls button{min-width:32px;padding:3px 7px}
+.booking-pdf-scroll{max-height:61dvh;overflow:auto;background:#fff;overscroll-behavior:contain}
+.booking-pdf-scroll canvas{display:block;max-width:none}
+
+</style>
+</head>
 
 <body>
 <div class="app">
@@ -741,50 +821,402 @@ async function deleteTrip(){
    9. 예약 관리
 ========================================= */
 
-function privateSharePayload(t){const p=JSON.parse(JSON.stringify(t));for(const b of p.bookings||[])delete b.attachments;return p;}
-function downloadBookingFile(i,j){
- if(readOnly)return;
- const a=trip()?.bookings?.[i]?.attachments?.[j];
- if(!a||!/^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(a.data))return;
- const [head,body]=a.data.split(',');const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:head.slice(5,-7)}));const link=document.createElement('a');link.href=url;link.download=a.name||'attachment';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+const BOOKING_STATUSES=Object.freeze(['예약 필요','예약 중','예약 완료','예약 보류']);
+
+function normalizeBookingStatus(value){
+  const key=String(value??'').trim().replace(/\s+/g,'').toLowerCase();
+  if(!key||/^(?:예약필요|필요|미예약|미완료|예정|todo|needed|planned)$/.test(key))return BOOKING_STATUSES[0];
+  if(/^(?:예약중|예약진행중|진행중|처리중|pending|inprogress)$/.test(key))return BOOKING_STATUSES[1];
+  if(/^(?:예약완료|완료|확정|예약확정|예약됨|confirmed|completed|booked)$/.test(key))return BOOKING_STATUSES[2];
+  return BOOKING_STATUSES[3];
 }
-function bookingDialog(i=null){
- if(readOnly||!trip())return;
- const t=trip(),b=i===null?{}:t.bookings[i],d=document.createElement('dialog');
- const types=['교통','항공','숙소','투어','티켓','액티비티','기타'],statuses=['예약 필요','예약 중','예약 완료','예약 보류'];
- let attachments=Array.isArray(b.attachments)?[...b.attachments]:[];
- const type=types.includes(b.type)?b.type:b.type==='렌터카'?'교통':'기타';
- const status=statuses.includes(b.status)?b.status:b.status?'예약 보류':'예약 필요';
- const opts=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
- const digits=v=>String(v??'').replace(/[^0-9]/g,'');
- const comma=v=>digits(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');
- const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
- const input=(id,v,attrs='')=>'<input id="'+id+'" value="'+esc(v??'')+'" '+attrs+'>';
- const select=(id,arr,v)=>'<select id="'+id+'">'+opts(arr,v)+'</select>';
- d.innerHTML='<form class="panel"><h2>'+(i===null?'예약 추가':'예약 수정')+'</h2>'+
- field('bkType','구분',select('bkType',types,type))+
- field('bkName','항목명',input('bkName',b.name,'required'))+
- field('bkDate','이용일',input('bkDate',b.date,'type="date"'))+
- field('bkEnd','종료일',input('bkEnd',b.endDate,'type="date"'))+
- field('bkStatus','상태',select('bkStatus',statuses,status))+
- field('bkAmount','금액(원)',input('bkAmount',comma(b.amount),'inputmode="numeric" placeholder="0"'))+
- field('bkMemo','메모','<textarea id="bkMemo" rows="3">'+esc(b.memo??b.code??'')+'</textarea>')+
- field('bkFiles','첨부 파일 (사진·PDF)','<input id="bkFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"><p class="muted">전체 여행 합계 1MB 이내 · 공유 링크에는 첨부하지 않습니다.</p><div id="bkFileList" class="attachment-list"></div>')+
- '<div class="row"><button type="button" class="secondary" id="bkCancel">취소</button><button type="submit">확인</button></div></form>';
- document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
- const get=id=>d.querySelector('#'+id),amount=get('bkAmount'),start=get('bkDate'),end=get('bkEnd');
- amount.addEventListener('input',()=>{const pos=amount.selectionStart,after=digits(amount.value.slice(pos)).length;amount.value=comma(amount.value);let p=amount.value.length;for(let n=0;p>0&&n<after;p--)if(/\d/.test(amount.value[p-1]))n++;amount.setSelectionRange(p,p);});
- const validate=()=>{end.min=start.value;end.setCustomValidity(start.value&&end.value&&end.value<start.value?'종료일은 이용일 이후여야 합니다.':'');};
- start.addEventListener('input',validate);end.addEventListener('input',validate);validate();
- const files=get('bkFiles'),fileList=get('bkFileList'),submit=d.querySelector('button[type="submit"]');
- const showFiles=()=>{fileList.replaceChildren();attachments.forEach((a,j)=>{const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=a.name;const btn=document.createElement('button');btn.type='button';btn.className='danger';btn.textContent='제거';btn.onclick=()=>{attachments.splice(j,1);showFiles();};row.append(label,btn);fileList.append(row);});};showFiles();
- files.onchange=async()=>{submit.disabled=true;files.disabled=true;try{const other=db.trips.filter(x=>x.id!==t.id).concat([t]).flatMap(x=>x.bookings||[]).filter(x=>x!==b).flatMap(x=>x.attachments||[]).reduce((n,a)=>n+(Number(a.size)||0),0);let total=other+attachments.reduce((n,a)=>n+(Number(a.size)||0),0);for(const file of files.files){if(!['image/jpeg','image/png','image/webp','image/gif','application/pdf'].includes(file.type)){alert('지원하지 않는 파일: '+file.name);continue;}if(total+file.size>1048576){alert('전체 첨부 파일 용량은 1MB 이내입니다. 사진을 압축하거나 기존 파일을 제거해주세요.');continue;}const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});attachments.push({name:file.name,size:file.size,data});total+=file.size;}showFiles();}catch(e){alert('파일 읽기에 실패했습니다.');}finally{files.value='';files.disabled=false;submit.disabled=false;}};
- get('bkCancel').onclick=()=>d.close();
- d.querySelector('form').onsubmit=e=>{e.preventDefault();if(readOnly||trip()!==t)return;validate();if(!e.currentTarget.reportValidity())return;
- const o={...b,type:get('bkType').value,name:get('bkName').value.trim(),date:start.value,endDate:end.value,status:get('bkStatus').value,amount:digits(amount.value),memo:get('bkMemo').value,attachments};delete o.code;
- if(!o.name){get('bkName').focus();return;}if(i===null)t.bookings.push(o);else t.bookings[i]=o;dirty=true;d.close();render();};
+
+function renderBookingGroups(t){
+  const indexed=(Array.isArray(t.bookings)?t.bookings:[]).flatMap((booking,i)=>booking&&typeof booking==='object'?[{booking,i}]:[]);
+  const statusDisplay=['예약 필요','예약중','예약완료','예약보류'];
+  const meta=(booking)=>{
+    const start=String(booking.date||'').trim();
+    const end=String(booking.endDate||'').trim();
+    const full=[start,end].filter(Boolean).join(' ~ ');
+    const tidy=(value)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?value.slice(5).replace('-','.') : value;
+    const crossesYear=start&&end&&/^\d{4}-/.test(start)&&/^\d{4}-/.test(end)&&start.slice(0,4)!==end.slice(0,4);
+    const dates=crossesYear?full:[start,end&&end!==start?end:''].filter(Boolean).map(tidy).join(' ~ ');
+    return {full,dates};
+  };
+  const renderCard=({booking:b,i})=>{
+    const name=String(b.name||'이름 없는 예약');
+    const {full,dates}=meta(b);
+    const hasAttachments=Array.isArray(b.attachments)&&b.attachments.length>0;
+    const amount=b.amount!==undefined&&b.amount!==null&&String(b.amount).trim()!==''&&Number.isFinite(Number(b.amount))?won(b.amount):'';
+    return `<article class="booking-compact-card">
+      <h4 class="booking-card-heading"><button type="button" class="booking-card-title" title="${esc(name)}" aria-label="${esc(name)} 수정" onclick="editBooking(${i})">${esc(name)}</button></h4>
+      <button type="button" class="danger booking-card-delete" title="삭제" aria-label="${esc(name)} 삭제" onclick="removeItem('bookings',${i})">삭제</button>
+      <p class="booking-card-meta" title="${esc([b.type,full].filter(Boolean).join(' · '))}">${esc([b.type,dates].filter(Boolean).join(' · ')||'일정 미정')}</p>
+      <div class="booking-card-actions">
+        <button type="button" class="secondary booking-card-attachment" ${hasAttachments?`aria-label="${esc(name)} 첨부파일 ${b.attachments.length}개 보기" onclick="openBookingAttachments(${i})"`:'title="첨부파일 없음" disabled'}>첨부파일</button>
+        ${amount?`<span class="booking-card-price" title="${esc(amount)}">${esc(amount)}</span>`:''}
+      </div>
+    </article>`;
+  };
+  return `<section class="panel booking-panel" aria-labelledby="booking-vault-heading">
+    <div class="row between booking-panel-head">
+      <h2 id="booking-vault-heading">✈ 예약 보관함</h2>
+      <button type="button" onclick="addBooking()">＋ 예약 추가</button>
+    </div>
+    <div class="booking-groups">
+    ${BOOKING_STATUSES.map((status,k)=>{
+      const group=indexed.filter(({booking})=>normalizeBookingStatus(booking.status)===status);
+      return `<section class="booking-group booking-group-${k}${group.length?'':' booking-group-empty'}" aria-labelledby="booking-group-${k}">
+        <div class="booking-group-head">
+          <h3 id="booking-group-${k}">${statusDisplay[k]}</h3>
+          <span class="booking-group-count">${group.length}건</span>
+        </div>
+        ${group.length?`<div class="booking-card-grid">${group.map(renderCard).join('')}</div>`:''}
+      </section>`;
+    }).join('')}
+    ${indexed.length?'':'<p class="booking-empty-text">아직 예약이 없어요. 예약 추가로 시작해보세요.</p>'}
+    </div>
+  </section>`;
 }
-function addBooking(){bookingDialog();}
+
+function privateSharePayload(t){
+  const p=JSON.parse(JSON.stringify(t));
+  for(const b of p.bookings||[]){
+    delete b.attachments;
+    delete b.bookingRef;
+  }
+  return p;
+}
+
+const BOOKING_PDF_ASSETS='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/';
+let bookingPdfModule;
+
+function bookingFileData(a){
+  const m=String(a?.data||'').match(/^data:(image\/(?:png|jpeg|webp|gif)|application\/pdf);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if(!m||m[2].length>1400000)return null;
+  try{
+    const bytes=Uint8Array.from(atob(m[2]),ch=>ch.charCodeAt(0));
+    return bytes.length&&bytes.length<=1048576?{mime:m[1],bytes}:null;
+  }catch{return null;}
+}
+
+function openBookingAttachments(i){
+  if(readOnly)return;
+  const files=trip()?.bookings?.[i]?.attachments;
+  if(!Array.isArray(files)||!files.length)return;
+  const d=document.createElement('dialog');
+  d.className='booking-preview';
+  d.innerHTML='<section class="panel"><div class="row between booking-dialog-head"><h2>첨부파일</h2><button class="secondary" type="button" data-close>닫기</button></div>'+
+    '<div class="field" data-select><label for="bookingPreviewFile">볼 파일</label><select id="bookingPreviewFile"></select></div>'+
+    '<div class="booking-preview-surface"></div><p class="muted booking-preview-status" role="status"></p>'+
+    '<div class="row booking-preview-links"><a data-open target="_blank" rel="noopener noreferrer" hidden>새 탭에서 열기</a><a data-download hidden>다운로드</a></div></section>';
+  const select=d.querySelector('select'),surface=d.querySelector('.booking-preview-surface'),status=d.querySelector('[role="status"]');
+  const opener=d.querySelector('[data-open]'),downloader=d.querySelector('[data-download]');
+  for(const [n,file] of files.entries()){
+    const option=document.createElement('option');
+    option.value=String(n);option.textContent=file.name||'첨부파일 '+(n+1);select.append(option);
+  }
+  d.querySelector('[data-select]').hidden=files.length===1;
+  let version=0,url=null,pdfTask=null,renderTask=null;
+  const release=()=>{
+    ++version;
+    if(renderTask){renderTask.cancel();renderTask=null;}
+    if(pdfTask){void pdfTask.destroy().catch(()=>{});pdfTask=null;}
+    if(url){URL.revokeObjectURL(url);url=null;}
+  };
+  d.querySelector('[data-close]').onclick=()=>d.close();
+  d.addEventListener('close',()=>{release();d.remove();},{once:true});
+  document.body.append(d);d.showModal();
+
+  const display=async index=>{
+    release();
+    const tag=version,live=()=>d.open&&tag===version;
+    surface.replaceChildren();
+    for(const link of [opener,downloader]){link.hidden=true;link.removeAttribute('href');}
+    status.textContent='';
+    const a=files[index],data=bookingFileData(a);
+    if(!data){status.textContent='지원하지 않거나 손상된 첨부파일이에요.';return;}
+    url=URL.createObjectURL(new Blob([data.bytes],{type:data.mime}));
+    opener.href=url;opener.hidden=false;
+    downloader.href=url;downloader.download=a.name||'첨부파일';downloader.hidden=false;
+    if(data.mime.startsWith('image/')){
+      const img=document.createElement('img');
+      img.alt=a.name||'예약 첨부 이미지';
+      img.onerror=()=>{if(live())status.textContent='이미지를 읽지 못했어요.';};
+      img.src=url;surface.append(img);return;
+    }
+    status.textContent='PDF를 여는 중이에요.';
+    try{
+      if(!bookingPdfModule)bookingPdfModule=import(BOOKING_PDF_ASSETS+'legacy/build/pdf.min.mjs').catch(err=>{bookingPdfModule=null;throw err;});
+      const lib=await bookingPdfModule;
+      if(!live())return;
+      lib.GlobalWorkerOptions.workerSrc=BOOKING_PDF_ASSETS+'legacy/build/pdf.worker.min.mjs';
+      const task=lib.getDocument({data:data.bytes,isEvalSupported:false,useSystemFonts:true,
+        cMapUrl:BOOKING_PDF_ASSETS+'cmaps/',cMapPacked:true,standardFontDataUrl:BOOKING_PDF_ASSETS+'standard_fonts/',
+        wasmUrl:BOOKING_PDF_ASSETS+'wasm/'});
+      pdfTask=task;
+      const doc=await task.promise;
+      if(!live())return;
+      const nav=document.createElement('div'),canvas=document.createElement('canvas'),scroll=document.createElement('div');
+      nav.className='booking-pdf-controls';
+      scroll.className='booking-pdf-scroll';
+      nav.innerHTML='<button type="button" class="secondary" data-pdf-prev aria-label="이전 페이지">‹</button><span aria-live="polite" data-pdf-page></span><button type="button" class="secondary" data-pdf-next aria-label="다음 페이지">›</button><button type="button" class="secondary" data-pdf-less aria-label="축소">−</button><button type="button" class="secondary" data-pdf-more aria-label="확대">＋</button>';
+      scroll.append(canvas);surface.append(nav,scroll);
+      let number=1,scale=1,busy=false;
+      const prev=nav.querySelector('[data-pdf-prev]'),next=nav.querySelector('[data-pdf-next]');
+      const less=nav.querySelector('[data-pdf-less]'),more=nav.querySelector('[data-pdf-more]');
+      const paint=async()=>{
+        if(!live()||busy)return;
+        busy=true;
+        prev.disabled=next.disabled=less.disabled=more.disabled=true;
+        try{
+          const page=await doc.getPage(number);
+          if(!live())return;
+          const raw=page.getViewport({scale:1});
+          const viewport=page.getViewport({scale:Math.min(2,(scroll.clientWidth||300)/raw.width)*scale});
+          const ratio=Math.min(window.devicePixelRatio||1,1.75,Math.max(.4,Math.sqrt(7000000/(viewport.width*viewport.height))));
+          canvas.style.width=viewport.width+'px';
+          canvas.style.height=viewport.height+'px';
+          canvas.width=Math.max(1,Math.floor(viewport.width*ratio));
+          canvas.height=Math.max(1,Math.floor(viewport.height*ratio));
+          const paintTask=page.render({canvasContext:canvas.getContext('2d'),viewport,transform:[ratio,0,0,ratio,0,0]});
+          renderTask=paintTask;
+          await paintTask.promise;
+          if(!live())return;
+          nav.querySelector('[data-pdf-page]').textContent=number+' / '+doc.numPages;
+          status.textContent='';
+        }catch{if(live())status.textContent='PDF 페이지를 그리지 못했어요. 아래에서 원본을 열어보세요.';}
+        finally{
+          if(live()){
+            renderTask=null;busy=false;
+            prev.disabled=number<=1;next.disabled=number>=doc.numPages;
+            less.disabled=scale<=1;more.disabled=scale>=2;
+          }
+        }
+      };
+      prev.onclick=()=>{if(!busy&&number>1){number--;void paint();}};
+      next.onclick=()=>{if(!busy&&number<doc.numPages){number++;void paint();}};
+      less.onclick=()=>{if(!busy&&scale>1){scale=Math.max(1,scale-.25);void paint();}};
+      more.onclick=()=>{if(!busy&&scale<2){scale=Math.min(2,scale+.25);void paint();}};
+      await paint();
+    }catch{
+      if(live())status.textContent='이 브라우저에서 PDF 미리보기를 열지 못했어요. 새 탭에서 열거나 다운로드할 수 있어요.';
+    }
+  };
+  select.onchange=()=>{void display(Number(select.value));};
+  void display(0);
+}
+
+function parseBookingText(text,{year}={}){
+  const lines=String(text??'').slice(0,12000).normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean), used=new Set();
+  const pick=(labels,mark=true)=>{
+    const rx=new RegExp('^(?:'+labels+')\\s*[:：=]\\s*(.+)$','i');
+    const loose=new RegExp('^(?:'+labels+')\\s+([^:：=\\s].*)$','i');
+    const plain=new RegExp('^(?:'+labels+')\\s*[:：=]?$','i');
+    for(let i=0;i<lines.length;i++){
+      const m=lines[i].match(rx)||lines[i].match(loose);
+      if(m){if(mark)used.add(i);return m[1].trim();}
+      if(plain.test(lines[i])&&lines[i+1]){
+        if(mark){used.add(i);used.add(i+1);}
+        return lines[i+1];
+      }
+    }
+    return '';
+  };
+  const iso=(y,m,d)=>{
+    y=Number(y);m=Number(m);d=Number(d);
+    if(y<2000||y>2099||m<1||m>12||d<1||d>31)return '';
+    const s=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=new Date(s+'T00:00:00Z');
+    return Number.isFinite(+v)&&v.toISOString().slice(0,10)===s?s:'';
+  };
+  const dates=(s,y=year)=>{
+    const p=/(?:\b(20\d{2})\s*(?:년\s*|[-./]\s*))?(?<!\d)(\d{1,2})\s*(?:월\s*|[-./]\s*)(\d{1,2})(?:\s*일)?(?!\d)/g;
+    const out=[];
+    for(const m of s.matchAll(p)){if(m[1])y=+m[1];const v=y?iso(y,m[2],m[3]):'';if(v)out.push(v);}
+    return out;
+  };
+  const privateLine=l=>/(?:예약(?:\s*확인)?\s*(?:번호|코드)|고객명|투숙객|탑승객|예약자|수신인|발송인|성명|여권|연락처|전화(?:번호)?|휴대폰|인증(?:번호|코드)|비밀번호|핀번호|이메일|\b(?:pin|pnr|otp|passenger|guest name|contact|e-?mail|passport|phone|confirmation (?:number|code)|booking (?:ref(?:erence)?|number|id|code))\b)/i.test(l)||
+    /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(l);
+  const main=lines.slice(0,8).join('\n'),explicit=pick('구분|예약 유형|카테고리|category|type');
+  const suppliedName=pick('항목명|예약명|숙소명|호텔명|상품명|서비스명|투어명|(?:hotel|property|product|tour|service) name|title');
+  const flight=pick('편명|항공편 번호|flight(?: number)?'),route=pick('구간|노선|route'),subject=pick('제목|subject');
+  const strip=s=>s.replace(/^\[(?:예약|결제)\s*(?:확정|완료)\]\s*/,'').replace(/\s*[-–]?\s*(?:예약(?:이)?\s*(?:확정|완료|성공)(?:되었습니다|됐습니다)?|booking confirmed)\s*[.!]*$/i,'').trim();
+  const first=lines.findIndex((s,i)=>i<8&&!used.has(i)&&s.length<100&&/[가-힣A-Za-z]/.test(s)&&!privateLine(s)&&
+    !/^[^:：]{2,26}[:：]|^(?:https?:|안녕하세요|감사합니다|고객님|체크인|체크아웃|픽업\s*시간|결제\s*금액|예약 상태|예약 (?:완료|확정|성공|확인서|안내)\s*$)/i.test(s)&&strip(s));
+  const chosenTitle=suppliedName||[flight,route].filter(Boolean).join(' · ')||strip(subject)||(first>=0?strip(lines[first]):'');
+  const name=(privateLine(chosenTitle)?'':chosenTitle).slice(0,120);
+  const inferType=s=>[['교통',/렌[터트]카|픽업|샌딩|셔틀|버스|기차|열차|택시|transfer|shuttle|train|car rental/i],['항공',/항공|탑승권|편명|flight|airline|boarding pass/i],['숙소',/숙소|호텔|리조트|펜션|체크인|체크아웃|객실|hotel|resort|check[ -]?(?:in|out)/i],['투어',/투어|관광|가이드|\btour\b/i],['액티비티',/액티비티|스노클링|다이빙|카약|서핑|activity/i],['티켓',/입장권|이용권|티켓|admission|ticket/i],['기타',/^기타$/]].find(([k,r])=>s===k||r.test(s))?.[0]||'';
+  const type=inferType(explicit)||inferType(name)||(flight?'항공':'')||inferType(main);
+  const which=s=>/예약\s*보류|취소(?:됨|완료|되었|됐|$)|보류|cancelled|canceled|on hold/i.test(s)?'예약 보류':/예약\s*(?:대기|진행\s*중|중|접수)|확정\s*대기|결제\s*대기|pending|waitlist/i.test(s)?'예약 중':/예약\s*필요|미예약|예약\s*전|미결제|not booked/i.test(s)?'예약 필요':/예약\s*(?:완료|확정|성공)|예약[이가]\s*확정|결제\s*완료|발권\s*완료|\bconfirmed\b|^확정$/i.test(s)?'예약 완료':'';
+  const status=which(pick('예약 상태|상태|booking status|status'))||which(lines.filter(l=>!/(?:수수료|정책|무료\s*취소|취소\s*시|policy|if cancelled)/i.test(l)).slice(0,12).join(' '));
+  const startLabels='이용(?:일시|일| 날짜| 기간)|투숙 기간|숙박 기간|시작일|체크인(?: 날짜| 일시| 시간)?|출발(?:일시|일| 일시| 시간)?|픽업(?:일시|일| 일시| 시간)?|방문일|check[ -]?in|departure(?: date| time)?|service date|travel date|pickup(?: date| time)?';
+  const endLabels='종료(?:일시|일)|체크아웃(?: 날짜| 일시| 시간)?|도착(?:일시|일| 일시| 시간)?|check[ -]?out|arrival(?: date| time)?|end date';
+  const startText=pick(startLabels,false),endText=pick(endLabels,false);
+  const found=dates(startText);let date=found[0]||'',endDate=dates(endText,date?+date.slice(0,4):year)[0]||found[1]||'';
+  if(!date&&!endDate){
+    const all=[...new Set(lines.filter(l=>!privateLine(l)&&!/발권일|예약일|결제일|취소|발행일|발급일|구매일|유효기간|(?:purchase|booking|issue) date|cancel|expiry/i.test(l)).flatMap(l=>dates(l)))];
+    if(all.length===1)date=all[0];
+  }
+  if(date&&endDate&&endDate<date)endDate='';
+  const tm=(pick('이용 시간|픽업 시간|출발 시간|체크인 시간|시간|time',false)||startText).match(/(?:^|\s)(오전|오후|AM|PM)?\s*(\d{1,2})[:시]\s*(\d{2})?\s*(?:분)?\s*(AM|PM)?(?=$|[^\d])/i);
+  let time='';
+  if(tm){let h=+tm[2];const min=+(tm[3]||0),ap=(tm[1]||tm[4]||'').toLowerCase();if(h<24&&min<60&&(!ap||(h>=1&&h<=12))){if(ap==='오후'||ap==='pm')h=h%12+12;else if(ap)h=h%12;time=String(h).padStart(2,'0')+':'+String(min).padStart(2,'0');}}
+  const price=pick('최종 결제 금액|총 결제 금액|결제 ?금액|총 ?금액|합계|총 비용|결제액|금액(?:\\(원\\))?|가격|total(?: amount| cost| paid| price)?|amount paid',false);
+  const won=/(?:KRW|₩)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:원|KRW)/i;
+  const am=price.match(won),others=[...new Set(lines.filter(l=>!/할인|수수료|세금|보증금|환불|취소|쿠폰|fee|tax|discount|deposit|refund/i.test(l)).map(l=>l.match(won)).filter(Boolean).map(m=>(m[1]||m[2]).replace(/\D/g,'')))];
+  const amount=am?(am[1]||am[2]).replace(/\D/g,''):/^(?:\d{1,3}(?:,\d{3})+|\d{1,12})$/.test(price)?price.replace(/\D/g,''):!price&&others.length===1?others[0]:'';
+  const bookingRef=pick('예약(?: 확인)? ?(?:번호|코드)|예약 ID|booking (?:ref(?:erence)?|number|id|code)|confirmation (?:number|code)|PNR',false).match(/^[A-Z0-9][A-Z0-9 -]{2,39}(?=$|[,;])/i)?.[0]?.trim()||'';
+  const provider=pick('예약처|업체명|공급업체|판매처|항공사|예약 플랫폼|provider|supplier|airline',false);
+  const location=pick('주소|이용 장소|미팅 장소|픽업 장소|탑승 장소|수령 장소|address|location|meeting point|pickup location',false);
+  const cancelBy=dates(pick('무료 취소 기한|무료 취소 마감|무료 취소|free cancellation until',false))[0]||'';
+  const deadline=dates(pick('결제 기한|결제 마감|확정 기한|payment deadline',false))[0]||'';
+  const memoText=pick('메모|비고|요청사항|참고사항|notes?|remarks?',false);
+  const keep=l=>l&&!privateLine(l)&&!(bookingRef&&l.toLowerCase().includes(bookingRef.toLowerCase()))&&
+      !/(?:\+\d{1,3}[ .-]?|0\d{1,2}[ .-]?)\d{3,4}[ .-]?\d{4}(?!\d)/.test(l);
+  // Keep explicit notes and useful logistics, never the source email wholesale.
+  const memo=[...new Set([memoText,...lines.filter(l=>l.length<=160&&/^(?:수하물|체크인\s*안내|객실\s*수|승객\s*수|터미널|짐 보관|좌석|픽업 장소|하차 장소|총 비용|(?:checked )?baggage|terminal|drop.off)/i.test(l))])].filter(keep).slice(0,7).join('\n').slice(0,1000);
+  return {type,name,status,date,endDate,amount,memo,bookingRef,provider:keep(provider)?provider.slice(0,180):'',location:keep(location)?location.slice(0,240):'',time,cancelBy,deadline};
+}
+
+const BOOKING_TYPES=['교통','항공','숙소','투어','티켓','액티비티','기타'];
+const BOOKING_MIME=['image/jpeg','image/png','image/webp','image/gif','application/pdf'];
+
+function bookingDialog(i=null,seed={}){
+  if(readOnly||!trip())return;
+  const t=trip(),b=i===null?{}:t.bookings?.[i];
+  if(!b)return;
+  const src={...b,...seed},d=document.createElement('dialog');
+  d.className='booking-dialog';
+  let attachments=Array.isArray(b.attachments)?[...b.attachments]:[];
+  const type=BOOKING_TYPES.includes(src.type)?src.type:src.type==='렌터카'?'교통':'기타';
+  const status=normalizeBookingStatus(src.status);
+  const opts=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+  const digits=v=>String(v??'').replace(/[^0-9]/g,'');
+  const comma=v=>digits(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
+  const input=(id,v,attrs='')=>'<input id="'+id+'" value="'+esc(v??'')+'" '+attrs+'>';
+  const date=(id,v)=>input(id,normalizeDate(v),'type="date"');
+  const select=(id,arr,v)=>'<select id="'+id+'">'+opts(arr,v)+'</select>';
+  const area=(id,v)=>'<textarea id="'+id+'" rows="2" maxlength="4000">'+esc(v??'')+'</textarea>';
+  const title=i!==null?'예약 수정':Object.keys(seed).length?'자동 입력 결과 확인':'직접 예약 추가';
+  d.innerHTML='<form class="panel"><h2>'+title+'</h2>'+
+    (Object.keys(seed).length?'<p class="notice">자동 입력 결과예요. 날짜·금액·예약 상태를 확인하고, 비어 있는 항목은 필요한 것만 채워주세요.</p>':'')+
+    '<div class="booking-form-grid">'+field('bkStatus','예약 상태',select('bkStatus',BOOKING_STATUSES,status))+field('bkType','구분',select('bkType',BOOKING_TYPES,type))+'</div>'+
+    field('bkName','예약 이름',input('bkName',src.name,'required maxlength="180"'))+
+    '<p class="booking-form-hint muted" id="bkHint"></p>'+
+    '<div class="booking-form-grid">'+field('bkDate','이용 예정일',date('bkDate',src.date))+field('bkAmount','예상 금액 (원)',input('bkAmount',comma(src.amount),'inputmode="numeric" maxlength="16" placeholder="선택"'))+'</div>'+
+    '<div class="booking-form-grid">'+
+       '<div data-bk-for="pending done">'+field('bkProvider','예약처 / 업체',input('bkProvider',src.provider,'maxlength="180"'))+'</div>'+
+       '<div data-bk-for="pending">'+field('bkDeadline','결제·확정 기한',date('bkDeadline',src.deadline))+'</div>'+
+       '<div data-bk-for="done">'+field('bkEnd','종료일 / 체크아웃',date('bkEnd',src.endDate))+'</div>'+
+       '<div data-bk-for="done">'+field('bkTime','이용 시간',input('bkTime',src.time,'type="time"'))+'</div>'+
+       '<div data-bk-for="done">'+field('bkRef','예약번호 (공유 제외)',input('bkRef',src.bookingRef,'maxlength="80"'))+'</div>'+
+       '<div data-bk-for="done">'+field('bkLocation','장소 / 출발지',input('bkLocation',src.location,'maxlength="240"'))+'</div>'+
+       '<div data-bk-for="done">'+field('bkCancelBy','무료 취소 기한',date('bkCancelBy',src.cancelBy))+'</div>'+
+       '<div data-bk-for="hold">'+field('bkReview','다시 확인할 날짜',date('bkReview',src.reviewDate))+'</div>'+
+    '</div>'+
+    '<div data-bk-for="hold">'+field('bkHold','보류 사유',area('bkHold',src.holdReason))+'</div>'+
+    field('bkMemo','메모',area('bkMemo',src.memo??src.code))+
+    '<div id="bkFileGroup">'+field('bkFiles','첨부파일 (사진·PDF)','<input id="bkFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"><p class="muted">전체 첨부파일 합계 1MB 이내 · 공유 링크에 포함되지 않아요.</p><div id="bkFileList" class="attachment-list"></div>')+'</div>'+
+    '<div class="row booking-dialog-actions"><button type="button" class="secondary" id="bkCancel">취소</button><button type="submit">예약 저장</button></div></form>';
+  document.body.append(d);
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  d.showModal();
+  const get=id=>d.querySelector('#'+id),amount=get('bkAmount'),start=get('bkDate'),end=get('bkEnd'),statusInput=get('bkStatus');
+  const submit=d.querySelector('button[type="submit"]'),files=get('bkFiles'),fileList=get('bkFileList');
+  const mode=()=>({[BOOKING_STATUSES[0]]:'needed',[BOOKING_STATUSES[1]]:'pending',[BOOKING_STATUSES[2]]:'done',[BOOKING_STATUSES[3]]:'hold'})[statusInput.value];
+  const validate=()=>{end.min=start.value;end.setCustomValidity(mode()==='done'&&start.value&&end.value&&end.value<start.value?'종료일은 이용일과 같거나 그 이후여야 합니다.':'');};
+  const applyStatus=()=>{
+    const m=mode();
+    d.querySelectorAll('[data-bk-for]').forEach(el=>el.hidden=!el.dataset.bkFor.split(' ').includes(m));
+    get('bkFileGroup').hidden=m!=='done'&&!attachments.length;
+    d.querySelector('label[for="bkDate"]').textContent=m==='done'?'이용일 / 체크인':'이용 예정일';
+    d.querySelector('label[for="bkAmount"]').textContent=m==='done'?'결제 금액 (원)':'예상 금액 (원)';
+    get('bkHint').textContent={
+      needed:'예약할 항목을 먼저 적어두세요.',
+      pending:'예약처와 결제·확정 기한을 기록해두면 편해요.',
+      done:'예약번호, 이용 시간, 바우처까지 필요한 만큼 기록하세요.',
+      hold:'보류한 이유와 다시 확인할 날짜를 남길 수 있어요.'
+    }[m];
+    validate();
+  };
+  amount.addEventListener('input',()=>{const pos=amount.selectionStart,after=digits(amount.value.slice(pos)).length;amount.value=comma(amount.value);let p=amount.value.length;for(let n=0;p>0&&n<after;p--)if(/\d/.test(amount.value[p-1]))n++;amount.setSelectionRange(p,p);});
+  start.addEventListener('input',validate);
+  end.addEventListener('input',validate);
+  statusInput.addEventListener('change',applyStatus);
+  const showFiles=()=>{
+    fileList.replaceChildren();
+    attachments.forEach((a,j)=>{
+      const row=document.createElement('div'),label=document.createElement('span'),btn=document.createElement('button');
+      row.className='row';
+      label.textContent=a.name||'첨부파일';
+      btn.type='button';btn.className='danger';btn.textContent='제거';
+      btn.onclick=()=>{attachments.splice(j,1);showFiles();applyStatus();};
+      row.append(label,btn);fileList.append(row);
+    });
+  };
+  showFiles();applyStatus();
+  files.onchange=async()=>{
+    submit.disabled=true;files.disabled=true;
+    try{
+      const other=db.trips.filter(x=>x.id!==t.id).concat([t]).flatMap(x=>x.bookings||[]).filter(x=>x!==b).flatMap(x=>x.attachments||[]).reduce((n,a)=>n+(Number(a.size)||0),0);
+      let total=other+attachments.reduce((n,a)=>n+(Number(a.size)||0),0);
+      for(const file of files.files){
+        if(!BOOKING_MIME.includes(file.type)||!file.size){alert('지원하지 않는 파일: '+file.name);continue;}
+        if(total+file.size>1048576){alert('전체 첨부파일 용량은 1MB 이내입니다. 사진을 압축하거나 기존 파일을 제거해주세요.');continue;}
+        const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+        attachments.push({name:file.name,size:file.size,data});total+=file.size;
+      }
+      showFiles();
+    }catch{alert('파일 읽기에 실패했습니다.');}
+    finally{files.value='';files.disabled=false;submit.disabled=false;}
+  };
+  get('bkCancel').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    if(readOnly||trip()!==t||submit.disabled)return;
+    validate();
+    if(!e.currentTarget.reportValidity())return;
+    const val=id=>get(id).value.trim();
+    const o={...b,type:val('bkType'),name:val('bkName'),date:start.value,endDate:end.value,status:statusInput.value,
+      amount:digits(amount.value),memo:val('bkMemo'),attachments,bookingRef:val('bkRef'),time:val('bkTime'),provider:val('bkProvider'),
+      location:val('bkLocation'),deadline:val('bkDeadline'),cancelBy:val('bkCancelBy'),reviewDate:val('bkReview'),holdReason:val('bkHold')};
+    delete o.code;
+    if(!o.name){get('bkName').focus();return;}
+    if(dirty&&!confirm('이 예약과 함께 저장하지 않은 다른 여행 변경사항도 저장할까요?'))return;
+    if(!Array.isArray(t.bookings))t.bookings=[];
+    if(i===null)t.bookings.push(o);else t.bookings[i]=o;
+    dirty=true;d.close();render();
+    await saveTrip();
+  };
+}
+
+function addBooking(){
+  if(readOnly||!trip())return;
+  const d=document.createElement('dialog'),t=trip();
+  d.className='booking-dialog';
+  d.innerHTML='<form class="panel"><div class="row between booking-dialog-head"><h2>스마트 예약 추가</h2><button type="button" class="secondary" id="bkDirect">직접 추가</button></div>'+
+    '<p class="muted">예약 문자나 확인 메일의 텍스트를 붙여넣으면 확인할 수 있는 항목만 채워요. 텍스트는 외부로 보내지 않아요.</p>'+
+    '<div class="field"><label for="bkSource">예약 안내 텍스트</label><textarea id="bkSource" rows="7" maxlength="12000" placeholder="예: 푸꾸옥 호텔 예약 확정&#10;체크인 2027-01-01 / 체크아웃 2027-01-04&#10;결제금액 210,000원" required></textarea></div>'+
+    '<div class="row booking-dialog-actions"><button type="button" class="secondary" id="bkCancel">취소</button><button type="submit">자동 입력</button></div></form>';
+  document.body.append(d);
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  d.showModal();
+  d.querySelector('#bkCancel').onclick=()=>d.close();
+  d.querySelector('#bkDirect').onclick=()=>{d.close();if(trip()===t)bookingDialog();};
+  d.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    if(readOnly||trip()!==t)return;
+    const input=d.querySelector('#bkSource'),raw=input.value.trim();
+    if(!raw){input.focus();return;}
+    const year=normalizeDate(t.start).slice(0,4);
+    const seed=parseBookingText(raw);
+    // Preserve explicit years; infer yearless dates only for same-year trips.
+    const endYear=normalizeDate(t.end).slice(0,4);
+    const chosen=year&&year===endYear?parseBookingText(raw,{year:Number(year)}):seed;
+    d.close();bookingDialog(null,chosen);
+  };
+}
 function editBooking(i){bookingDialog(i);}
 
 /* =========================================
@@ -992,28 +1424,7 @@ function editExpense(i){expenseDialog(i);}
 
 function section(t){
 
-  if(detailMenu==='bookings'){
-    return `
-    <section class="panel">
-      <div class="row between">
-        <h2>✈ 예약 보관함</h2>
-        <button onclick="addBooking()">＋ 예약 추가</button>
-      </div>
-
-      ${(t.bookings||[]).map((b,i)=>`
-        <div class="item">
-          <b>${esc(b.type)} · ${esc(b.name)}</b>
-          <p class="muted">
-            ${esc(b.date)}${b.endDate?' ~ '+esc(b.endDate):''} · ${esc(b.status)} ·
-            ${won(b.amount)}${(b.memo??b.code)?' · 메모 '+esc(b.memo??b.code):''}
-          </p>
-          <div class="attachment-list">${(b.attachments||[]).map((a,j)=>'<button class="secondary" onclick="downloadBookingFile('+i+','+j+')">📎 '+esc(a.name)+' 다운로드</button>').join('')}</div>
-          <button class="secondary" onclick="editBooking(${i})">수정</button>
-          <button class="danger" onclick="removeItem('bookings',${i})">삭제</button>
-        </div>
-      `).join('')||'<div class="empty">예약 내역이 없습니다.</div>'}
-    </section>`;
-  }
+  if(detailMenu==='bookings')return renderBookingGroups(t);
 
   if(detailMenu==='itinerary'){
     return `${routeOverview(t)}
@@ -1861,4 +2272,5 @@ init();
 </script>
 </body>
 </html>
+
 
